@@ -1,0 +1,370 @@
+(function () {
+  'use strict';
+
+  function createHitPointsView(dependencies) {
+    if (!dependencies || typeof dependencies !== 'object') {
+      throw new Error('Hit point view dependencies are incomplete.');
+    }
+    const state = dependencies.state;
+    const hitPoints = dependencies.hitPoints;
+    const t = dependencies.t;
+    const setText = dependencies.setText;
+    const createElement = dependencies.createElement;
+    const resourceState = dependencies.resourceState;
+    const currentResources = dependencies.currentResources;
+    const classBuilderMetadataFromResources = dependencies.classBuilderMetadataFromResources;
+    const saveHitPointStates = dependencies.saveHitPointStates;
+
+    if (!state || !hitPoints || typeof t !== 'function' || typeof setText !== 'function' ||
+      typeof createElement !== 'function' || typeof resourceState !== 'function' ||
+      typeof currentResources !== 'function' || typeof classBuilderMetadataFromResources !== 'function' ||
+      typeof saveHitPointStates !== 'function') {
+      throw new Error('Hit point view dependencies are incomplete.');
+    }
+
+    function getState() {
+      if (!state.character) return null;
+      if (!Object.prototype.hasOwnProperty.call(state.hitPointStates, state.character)) {
+        state.hitPointStates[state.character] = hitPoints.createState();
+      }
+      return state.hitPointStates[state.character];
+    }
+
+    function calculateBaseMaximum(hitPointState) {
+      const metadata = classBuilderMetadataFromResources(currentResources());
+      if (!metadata || !metadata.abilityScores) return null;
+      return hitPoints.calculateBaseMaximum(
+        metadata.classConfigs,
+        metadata.abilityScores.con,
+        hitPointState.perLevelOffset,
+        hitPointState.constantOffset
+      );
+    }
+
+    function calculateMaximum(hitPointState) {
+      const baseMaximum = calculateBaseMaximum(hitPointState);
+      return baseMaximum === null ? null : hitPoints.calculateMaximum(baseMaximum, hitPointState);
+    }
+
+    function createModifierTag(type, modifier, index) {
+      const item = createElement('span', 'hp-modifier-tag-item');
+      item.setAttribute('role', 'listitem');
+      const amount = typeof modifier === 'number' ? modifier : modifier.amount;
+      const text = (amount > 0 ? '+' : '') + String(amount);
+      const tag = createElement('button', 'hp-modifier-tag', text);
+      tag.type = 'button';
+      tag.dataset.action = 'remove-hit-point-modifier';
+      tag.dataset.type = type;
+      if (index !== null) tag.dataset.index = String(index);
+      if (type === 'temporary') {
+        tag.classList.add('hp-modifier-tag-temporary');
+      } else {
+        tag.classList.add(amount > 0 ? 'hp-modifier-tag-positive' : 'hp-modifier-tag-negative');
+      }
+      tag.setAttribute('aria-label', t('hpModifierRemoveAriaTemplate', {
+        modifier: t(type === 'temporary' ? 'hpTemporaryAriaTemplate' : 'hpMaximumModifierAriaTemplate', { amount: text })
+      }));
+      item.appendChild(tag);
+      return item;
+    }
+
+    function renderModifierTags(container, hitPointState, type) {
+      container.replaceChildren();
+      if (type === 'maximum') {
+        container.classList.remove('has-maximum-modifiers');
+        container.parentElement.classList.remove('has-maximum-modifiers');
+      }
+      if (!hitPointState) return;
+      if (type === 'temporary' && hitPointState.temporary !== null) {
+        container.appendChild(createModifierTag('temporary', hitPointState.temporary, null));
+      }
+      if (type === 'maximum') {
+        container.classList.toggle('has-maximum-modifiers', hitPointState.maximumModifiers.length > 0);
+        container.parentElement.classList.toggle('has-maximum-modifiers', hitPointState.maximumModifiers.length > 0);
+        hitPointState.maximumModifiers.forEach(function (modifier, index) {
+          container.appendChild(createModifierTag('maximum', modifier, index));
+        });
+      }
+    }
+
+    function createAction(label, action, amount, ariaLabel, className) {
+      const button = createElement('button', 'btn ' + className + ' hp-rotor-action', label);
+      button.type = 'button';
+      button.dataset.action = action;
+      if (amount !== null) button.dataset.amount = String(amount);
+      button.setAttribute('aria-label', ariaLabel);
+      return button;
+    }
+
+    function renderOperationButtons(maximum, canAdjustCurrent) {
+      const container = document.getElementById('hitPointOperationGrid');
+      const amounts = hitPoints.adjustmentAmounts(maximum);
+      container.replaceChildren();
+      container.style.setProperty('--hp-adjustment-columns', String(Math.max(1, amounts.length)));
+      amounts.forEach(function (amount) {
+        const decrease = createAction(
+          '−' + amount,
+          'decrease-hit-points',
+          amount,
+          t('hpDecreaseAmountAriaTemplate', { amount: amount }),
+          'btn-outline-light'
+        );
+        const increase = createAction(
+          '+' + amount,
+          'increase-hit-points',
+          amount,
+          t('hpIncreaseAmountAriaTemplate', { amount: amount }),
+          'btn-outline-success'
+        );
+        decrease.disabled = !canAdjustCurrent;
+        increase.disabled = !canAdjustCurrent;
+        container.append(decrease, increase);
+      });
+    }
+
+    function renderQuickActions(canAdjustCurrent, canClearModifiers) {
+      const container = document.getElementById('hitPointQuickActions');
+      container.replaceChildren();
+      const zero = createAction('0', 'set-hit-points-zero', null, t('hpDecreaseZeroAria'), 'btn-outline-danger');
+      const maximumButton = createAction('↑', 'reset-hit-points', null, t('hpResetAria'), 'btn-primary');
+      maximumButton.classList.add('hp-quick-action-symbol');
+      maximumButton.title = t('hpSetMaximum');
+      const clearModifiersButton = createAction(
+        '×',
+        'clear-hit-point-modifiers',
+        null,
+        t('hpClearModifiersAria'),
+        'btn-outline-warning'
+      );
+      clearModifiersButton.classList.add('hp-quick-action-symbol');
+      clearModifiersButton.title = t('hpClearModifiers');
+      zero.disabled = !canAdjustCurrent;
+      maximumButton.disabled = !canAdjustCurrent;
+      clearModifiersButton.disabled = !canClearModifiers;
+      container.append(zero, maximumButton, clearModifiersButton);
+    }
+
+    function render() {
+      const hitPointState = getState();
+      const baseMaximum = hitPointState ? calculateBaseMaximum(hitPointState) : null;
+      const maximum = hitPointState ? calculateMaximum(hitPointState) : null;
+      const section = document.getElementById('hitPointsSection');
+      const ready = Boolean(hitPointState && maximum !== null);
+      section.classList.toggle('d-none', !ready);
+      const current = hitPointState ? hitPointState.current : null;
+      if (hitPointState && maximum !== null && current === null) {
+        hitPoints.reset(hitPointState, maximum);
+        saveHitPointStates();
+      }
+      const effectiveCurrent = hitPointState ? hitPointState.current : null;
+      const currentCounter = document.getElementById('hitPointsCurrent');
+      const maximumCounter = document.getElementById('hitPointsMaximum');
+      const maximumText = maximum === null ? '—' : String(maximum);
+      const baseMaximumText = baseMaximum === null ? '—' : String(baseMaximum);
+      currentCounter.textContent = maximum === null || effectiveCurrent === null ? '—' : String(effectiveCurrent);
+      maximumCounter.textContent = maximumText;
+      currentCounter.setAttribute('aria-label', maximum === null || effectiveCurrent === null
+        ? t('hpUnavailableAria')
+        : t('hpCurrentAriaTemplate', { current: effectiveCurrent, maximum: maximumText }));
+      maximumCounter.setAttribute('aria-label', baseMaximum === null
+        ? t('hpUnavailableAria')
+        : t('hpMaximumAriaTemplate', { amount: maximumText, base: baseMaximumText }));
+      const currentBand = maximum !== null && effectiveCurrent !== null
+        ? resourceState({ current: effectiveCurrent, max: maximum }).countBand
+        : null;
+      ['green', 'yellow', 'orange', 'red', 'zero'].forEach(function (band) {
+        currentCounter.classList.toggle('resource-status-' + band, currentBand === band);
+      });
+      currentCounter.classList.toggle('hp-over-maximum', maximum !== null && effectiveCurrent !== null && effectiveCurrent > maximum);
+      const status = document.getElementById('hitPointsStatus');
+      setText(status, maximum !== null && effectiveCurrent !== null && effectiveCurrent > maximum
+        ? t('hpOverMaximum')
+        : '');
+      renderModifierTags(document.getElementById('temporaryHitPointTags'), hitPointState, 'temporary');
+      renderModifierTags(document.getElementById('maximumHitPointTags'), hitPointState, 'maximum');
+
+      const hasCharacter = Boolean(state.character);
+      const canAdjustCurrent = hasCharacter && ready;
+      renderOperationButtons(maximum, canAdjustCurrent);
+      const hasHitPointModifiers = Boolean(hitPointState &&
+        (hitPointState.temporary !== null || hitPointState.maximumModifiers.length > 0));
+      renderQuickActions(canAdjustCurrent, hasCharacter && hasHitPointModifiers);
+      const temporaryButton = document.querySelector('[data-action="open-temporary-hit-points"]');
+      const maximumButton = document.querySelector('[data-action="open-maximum-hit-point-modifier"]');
+      temporaryButton.disabled = !hasCharacter;
+      maximumButton.disabled = !hasCharacter || hitPointState.maximumModifiers.length >= hitPoints.maximumModifiersLimit;
+      document.querySelectorAll('[data-hp-offset]').forEach(function (input) {
+        input.disabled = !hitPointState;
+      });
+      document.getElementById('hitPointsPerLevelOffset').value = hitPointState ? String(hitPointState.perLevelOffset) : '0';
+      document.getElementById('hitPointsConstantOffset').value = hitPointState ? String(hitPointState.constantOffset) : '0';
+    }
+
+    function openModifierEditor(type, index) {
+      if (!state.character) return;
+      const hitPointState = getState();
+      const isTemporary = type === 'temporary';
+      if (!isTemporary && type !== 'maximum') throw new Error('Unsupported hit point modifier type.');
+      const storedModifier = isTemporary
+        ? hitPointState.temporary
+        : index === null ? null : hitPointState.maximumModifiers[index];
+      if (!isTemporary && index !== null && storedModifier === undefined) return;
+      const modifier = typeof storedModifier === 'object' && storedModifier !== null
+        ? storedModifier.amount
+        : storedModifier;
+      state.hitPointsEditor = { type: type, index: isTemporary ? null : index };
+
+      const titleKey = isTemporary
+        ? 'hpModifierAddTemporaryTitle'
+        : modifier ? 'hpModifierEditMaximumTitle' : 'hpModifierAddMaximumTitle';
+      const amountInput = document.getElementById('hitPointsModifierAmount');
+      setText(document.getElementById('hitPointsModifierTitle'), t(titleKey));
+      setText(document.getElementById('hitPointsModifierAmountLabel'),
+        t(isTemporary ? 'hpModifierTemporaryAmountLabel' : 'hpModifierMaximumAmountLabel'));
+      if (isTemporary) amountInput.min = '1';
+      else amountInput.removeAttribute('min');
+      amountInput.removeAttribute('max');
+      amountInput.value = isTemporary ? '' : modifier !== null && modifier !== undefined ? String(modifier) : '';
+      setText(document.getElementById('hitPointsModifierError'), '');
+      state.hitPointsModifierModal.show();
+    }
+
+    function requestModifierRemoval(type, index) {
+      const hitPointState = getState();
+      if (!hitPointState) return;
+      if (type === 'temporary' && hitPointState.temporary === null) return;
+      if (type === 'maximum' && (!Number.isInteger(index) ||
+        index < 0 || index >= hitPointState.maximumModifiers.length)) return;
+      if (type !== 'temporary' && type !== 'maximum') throw new Error('Unsupported hit point modifier type.');
+
+      state.pendingHitPointRemoval = { type: type, index: type === 'maximum' ? index : null };
+      const message = type === 'temporary' ? 'hpRemoveTemporaryConfirm' : 'hpRemoveMaximumConfirm';
+      setText(document.getElementById('hitPointsRemoveConfirmMessage'), t(message));
+      state.hitPointsRemoveConfirmModal.show();
+    }
+
+    function confirmRemoval() {
+      const pending = state.pendingHitPointRemoval;
+      state.pendingHitPointRemoval = null;
+      if (!pending) return;
+      const hitPointState = getState();
+      if (!hitPointState) return;
+      const removed = pending.type === 'temporary'
+        ? hitPoints.removeTemporary(hitPointState)
+        : hitPoints.removeMaximumModifier(hitPointState, pending.index);
+      if (!removed) return;
+      saveHitPointStates();
+      render();
+      state.hitPointsRemoveConfirmModal.hide();
+    }
+
+    function saveOffset(input) {
+      const hitPointState = getState();
+      if (!hitPointState) return;
+      const perLevelInput = document.getElementById('hitPointsPerLevelOffset');
+      const constantInput = document.getElementById('hitPointsConstantOffset');
+      const perLevelOffset = Number(perLevelInput.value);
+      const constantOffset = Number(constantInput.value);
+      const validValues = perLevelInput.value !== '' && constantInput.value !== '' &&
+        Number.isSafeInteger(perLevelOffset) && Number.isSafeInteger(constantOffset) &&
+        perLevelInput.checkValidity() && constantInput.checkValidity();
+      if (!validValues || !hitPoints.setOffsets(hitPointState, perLevelOffset, constantOffset)) {
+        input.value = String(input.dataset.hpOffset === 'per-level'
+          ? hitPointState.perLevelOffset
+          : hitPointState.constantOffset);
+        setText(document.getElementById('hitPointsStatus'), t('hpOffsetError'));
+        return;
+      }
+      saveHitPointStates();
+      render();
+    }
+
+    function handleAction(actionElement) {
+      const hitPointState = getState();
+      if (!hitPointState) return;
+      const action = actionElement.dataset.action;
+      let changed = false;
+      if (action === 'reset-hit-points') {
+        const maximum = calculateMaximum(hitPointState);
+        changed = maximum !== null && hitPoints.reset(hitPointState, maximum);
+      } else if (action === 'decrease-hit-points') {
+        changed = hitPoints.decrease(hitPointState, Number.parseInt(actionElement.dataset.amount, 10));
+      } else if (action === 'increase-hit-points') {
+        const maximum = calculateMaximum(hitPointState);
+        changed = maximum !== null && hitPoints.increase(hitPointState, Number.parseInt(actionElement.dataset.amount, 10), maximum);
+      } else if (action === 'set-hit-points-zero') {
+        changed = hitPoints.reset(hitPointState, 0);
+      } else if (action === 'clear-hit-point-modifiers') {
+        changed = hitPoints.clearModifiers(hitPointState);
+        if (!changed) {
+          setText(document.getElementById('hitPointsStatus'), t('hpClearModifiersError'));
+          return;
+        }
+      } else if (action === 'open-temporary-hit-points') {
+        openModifierEditor('temporary', null);
+        return;
+      } else if (action === 'open-maximum-hit-point-modifier') {
+        openModifierEditor('maximum', null);
+        return;
+      } else if (action === 'edit-hit-point-modifier') {
+        openModifierEditor(actionElement.dataset.type,
+          actionElement.dataset.index === undefined ? null : Number.parseInt(actionElement.dataset.index, 10));
+        return;
+      } else if (action === 'remove-hit-point-modifier') {
+        requestModifierRemoval(
+          actionElement.dataset.type,
+          actionElement.dataset.index === undefined ? null : Number.parseInt(actionElement.dataset.index, 10)
+        );
+        return;
+      }
+      if (!changed) return;
+      saveHitPointStates();
+      render();
+    }
+
+    function submitModifierForm(form) {
+      const editor = state.hitPointsEditor;
+      if (!editor) throw new Error('Hit point modifier form submitted without editor state.');
+      const hitPointState = getState();
+      const amountInput = document.getElementById('hitPointsModifierAmount');
+      const error = document.getElementById('hitPointsModifierError');
+      const amount = Number(amountInput.value);
+      if (!form.checkValidity() || !Number.isSafeInteger(amount)) {
+        setText(error, t('hpModifierAmountError'));
+        amountInput.focus();
+        return;
+      }
+      let result;
+      if (editor.type === 'temporary') {
+        result = hitPoints.setTemporary(hitPointState, amount)
+          ? { ok: true, reason: '' }
+          : { ok: false, reason: 'invalid' };
+      } else if (editor.type === 'maximum') {
+        result = hitPoints.upsertMaximumModifier(hitPointState, amount, editor.index);
+      } else {
+        throw new Error('Unsupported hit point modifier type.');
+      }
+      if (!result.ok) {
+        const errorKey = result.reason === 'limit-reached' ? 'hpModifierLimitReached' : 'hpModifierAmountError';
+        setText(error, t(errorKey));
+        return;
+      }
+      saveHitPointStates();
+      render();
+      state.hitPointsModifierModal.hide();
+    }
+
+    return Object.freeze({
+      confirmRemoval: confirmRemoval,
+      handleAction: handleAction,
+      getState: getState,
+      render: render,
+      saveOffset: saveOffset,
+      submitModifierForm: submitModifierForm
+    });
+  }
+
+  const app = document.getElementById('crApp');
+  if (!app) throw new Error('Unable to initialize the hit point view without the CR page.');
+  Object.defineProperty(app, 'hitPointsView', { value: Object.freeze({ create: createHitPointsView }) });
+})();

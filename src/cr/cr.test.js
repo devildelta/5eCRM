@@ -4,6 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 const flexibleCasting = require('./flexible-casting.js');
 const resourcePools = require('./resource-pools.js');
+const classResourceCatalog = require('./class-resource-data.js');
 
 function sorceryPoints(current, max) {
   return {
@@ -46,6 +47,21 @@ function resource(current, max, cooldown, generatedClass) {
     generatedClass: generatedClass
   };
 }
+
+test('class resource catalog exports its shared rule data without duplicating consumer definitions', () => {
+  assert.ok(Object.isFrozen(classResourceCatalog));
+  assert.ok(classResourceCatalog.classPresets.fighter);
+  assert.ok(classResourceCatalog.regularSlots[20]);
+  const rage = classResourceCatalog.classResourceData.find(function (entry) {
+    return entry.classKey === 'barbarian' && entry.key === 'rage';
+  });
+
+  assert.ok(rage);
+  assert.equal(rage.consumers, classResourceCatalog.sharedPoolConsumers.rage);
+  assert.ok(classResourceCatalog.classResourceData.some(function (entry) {
+    return entry.classKey === 'sorcerer' && entry.key === 'sorcery-points';
+  }));
+});
 
 test('creation costs follow the 2014 Flexible Casting table', () => {
   assert.deepEqual(
@@ -211,6 +227,9 @@ test('CR page places the HP rotor below character info and keeps HP offset setti
   const characterInfoPosition = html.indexOf('</header>');
   const hpSectionPosition = html.indexOf('id="hitPointsSection"');
   const resourcePosition = html.indexOf('id="skillList"');
+  const hitPointsViewPosition = html.indexOf('src/cr/hit-points-view.js');
+  const classResourceDataPosition = html.indexOf('src/cr/class-resource-data.js');
+  const controllerPosition = html.indexOf('src/cr/page-controller.js');
   const configSectionPosition = html.indexOf('data-section-panel="configuration"');
   const classRowsPosition = html.indexOf('id="classRows"');
   const hpCardMarkup = html.slice(hpSectionPosition, resourcePosition);
@@ -220,6 +239,8 @@ test('CR page places the HP rotor below character info and keeps HP offset setti
   const hpModifierActionsPosition = hpCardMarkup.indexOf('class="hp-card-modifier-actions');
 
   assert.ok(characterInfoPosition < hpSectionPosition && hpSectionPosition < resourcePosition);
+  assert.ok(hitPointsViewPosition >= 0 && hitPointsViewPosition < controllerPosition);
+  assert.ok(classResourceDataPosition >= 0 && classResourceDataPosition < controllerPosition);
   assert.match(hpCardMarkup, /class="hp-section mb-4 d-none"/);
   assert.ok(hpOperationsPosition < hpQuickActionsPosition && hpQuickActionsPosition < hpModifierActionsPosition);
   assert.ok(configSectionPosition < classRowsPosition);
@@ -238,6 +259,7 @@ test('CR page places the HP rotor below character info and keeps HP offset setti
   assert.doesNotMatch(html, /id="hitPointsModifierSource"|max="99999"/);
   assert.match(html, /id="hitPointsRemoveConfirmModal"/);
   assert.match(html, /src\/cr\/hit-points\.js\?v=/);
+  assert.match(html, /src\/cr\/hit-points-view\.js\?v=/);
 });
 
 test('narrow character-sheet controls retain hit-die sizing and wrap the HP rotor accessibly', () => {
@@ -245,6 +267,8 @@ test('narrow character-sheet controls retain hit-die sizing and wrap the HP roto
   const css = fs.readFileSync(cssPath, 'utf8');
   const controllerPath = path.join(__dirname, 'page-controller.js');
   const controller = fs.readFileSync(controllerPath, 'utf8');
+  const hitPointsViewPath = path.join(__dirname, 'hit-points-view.js');
+  const hitPointsView = fs.readFileSync(hitPointsViewPath, 'utf8');
 
   assert.match(css, /\.single-compact-resource\.hit-dice-grid \.hit-die-control\s*\{\s*--resource-button-size: clamp\(1\.75rem, 12\.5vw, 2\.5rem\);/);
   assert.match(css, /grid-auto-flow: row;\s*grid-template-columns: repeat\(auto-fit, minmax\(2\.75rem, 1fr\)\);\s*grid-template-rows: none;\s*max-width: 21rem;/);
@@ -256,13 +280,13 @@ test('narrow character-sheet controls retain hit-die sizing and wrap the HP roto
   assert.match(css, /\.hp-maximum-tags\s*\{[^}]*flex-wrap: nowrap;[^}]*justify-content: flex-end;/);
   assert.match(css, /\.hp-maximum-tags \.hp-modifier-tag\s*\{[^}]*font-size: 0\.68em;/);
   assert.match(css, /\.hp-modifier-tag\s*\{[^}]*padding: 0\.08em 0\.3em;[^}]*border-radius: 0\.35rem;/);
-  assert.match(controller, /container\.classList\.toggle\('has-maximum-modifiers', hitPointState\.maximumModifiers\.length > 0\)/);
-  assert.match(controller, /container\.parentElement\.classList\.toggle\('has-maximum-modifiers', hitPointState\.maximumModifiers\.length > 0\)/);
-  assert.match(controller, /createHitPointAction\('↑', 'reset-hit-points'[\s\S]*maximumButton\.title = t\('hpSetMaximum'\)/);
-  assert.match(controller, /createHitPointAction\([\s\S]*'×',\s*'clear-hit-point-modifiers'[\s\S]*clearModifiersButton\.title = t\('hpClearModifiers'\)/);
+  assert.match(hitPointsView, /container\.classList\.toggle\('has-maximum-modifiers', hitPointState\.maximumModifiers\.length > 0\)/);
+  assert.match(hitPointsView, /container\.parentElement\.classList\.toggle\('has-maximum-modifiers', hitPointState\.maximumModifiers\.length > 0\)/);
+  assert.match(hitPointsView, /createAction\('↑', 'reset-hit-points'[\s\S]*maximumButton\.title = t\('hpSetMaximum'\)/);
+  assert.match(hitPointsView, /createAction\([\s\S]*'×',\s*'clear-hit-point-modifiers'[\s\S]*clearModifiersButton\.title = t\('hpClearModifiers'\)/);
   assert.match(css, /\.hp-quick-actions \.hp-quick-action-symbol\s*\{\s*font-size: 1\.25rem;\s*font-weight: 600;/);
-  assert.match(controller, /function renderHitPointQuickActions\([\s\S]*'clear-hit-point-modifiers'[\s\S]*container\.append\(zero, maximumButton, clearModifiersButton\)/);
-  assert.match(controller, /hitPoints\.clearModifiers\(hitPointState\)/);
+  assert.match(hitPointsView, /function renderQuickActions\([\s\S]*'clear-hit-point-modifiers'[\s\S]*container\.append\(zero, maximumButton, clearModifiersButton\)/);
+  assert.match(hitPointsView, /hitPoints\.clearModifiers\(hitPointState\)/);
   assert.match(controller, /action === 'set-hit-points-zero' \|\| action === 'clear-hit-point-modifiers' \|\| action === 'open-temporary-hit-points'/);
-  assert.match(controller, /amounts\.forEach\(function \(amount\)[\s\S]*container\.append\(decrease, increase\)/);
+  assert.match(hitPointsView, /amounts\.forEach\(function \(amount\)[\s\S]*container\.append\(decrease, increase\)/);
 });

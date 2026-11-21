@@ -114,332 +114,18 @@
     });
     return changed;
   }
-  const hitDice = ['d6', 'd8', 'd10', 'd12'];
-  const progressions = ['none', 'full', 'half-down', 'half-up', 'third', 'pact', 'manual'];
-  const regularSlots = [
-    [], [2], [3], [4, 2], [4, 3], [4, 3, 2], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 2],
-    [4, 3, 3, 3, 1], [4, 3, 3, 3, 2], [4, 3, 3, 3, 2, 1], [4, 3, 3, 3, 2, 1],
-    [4, 3, 3, 3, 2, 1, 1], [4, 3, 3, 3, 2, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1],
-    [4, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1, 1], [4, 3, 3, 3, 3, 1, 1, 1, 1],
-    [4, 3, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 3, 2, 2, 1, 1]
-  ];
-  const pactSlots = [null, [1, 1], [2, 1], [2, 2], [2, 2], [2, 3], [2, 3], [2, 4], [2, 4],
-    [2, 5], [2, 5], [3, 5], [3, 5], [3, 5], [3, 5], [3, 5], [3, 5], [4, 5], [4, 5], [4, 5], [4, 5]];
-  const classPresets = {
-    artificer: { name: 'Artificer', label: 'classArtificer', die: 'd8', progression: 'half-up', progressions: ['half-up'] },
-    barbarian: { name: 'Barbarian', label: 'classBarbarian', die: 'd12', progression: 'none', progressions: ['none'] },
-    bard: { name: 'Bard', label: 'classBard', die: 'd8', progression: 'full', progressions: ['full'] },
-    cleric: { name: 'Cleric', label: 'classCleric', die: 'd8', progression: 'full', progressions: ['full'] },
-    druid: { name: 'Druid', label: 'classDruid', die: 'd8', progression: 'full', progressions: ['full'] },
-    fighter: { name: 'Fighter', label: 'classFighter', die: 'd10', progression: 'none', progressions: ['none', 'third'] },
-    monk: { name: 'Monk', label: 'classMonk', die: 'd8', progression: 'none', progressions: ['none'] },
-    paladin: { name: 'Paladin', label: 'classPaladin', die: 'd10', progression: 'half-down', progressions: ['half-down'] },
-    ranger: { name: 'Ranger', label: 'classRanger', die: 'd10', progression: 'half-down', progressions: ['half-down'] },
-    rogue: { name: 'Rogue', label: 'classRogue', die: 'd8', progression: 'none', progressions: ['none', 'third'] },
-    sorcerer: { name: 'Sorcerer', label: 'classSorcerer', die: 'd6', progression: 'full', progressions: ['full'] },
-    warlock: { name: 'Warlock', label: 'classWarlock', die: 'd8', progression: 'pact', progressions: ['pact'] },
-    wizard: { name: 'Wizard', label: 'classWizard', die: 'd6', progression: 'full', progressions: ['full'] }
-  };
-  const abilityScores = [
-    { key: 'str', label: 'abilityStrength' },
-    { key: 'dex', label: 'abilityDexterity' },
-    { key: 'con', label: 'abilityConstitution' },
-    { key: 'int', label: 'abilityIntelligence' },
-    { key: 'wis', label: 'abilityWisdom' },
-    { key: 'cha', label: 'abilityCharisma' }
-  ];
-  const classSubclassData = {
-    artificer: { unlockLevel: 3, options: [['alchemist', 'Alchemist', 'TCE'], ['armorer', 'Armorer', 'TCE'], ['artillerist', 'Artillerist', 'TCE'], ['battle-smith', 'Battle Smith', 'TCE']] },
-    barbarian: { unlockLevel: 3, options: [['berserker', 'Berserker', 'PHB'], ['totem-warrior', 'Totem Warrior', 'PHB'], ['ancestral-guardian', 'Ancestral Guardian', 'XGE'], ['storm-herald', 'Storm Herald', 'XGE'], ['zealot', 'Zealot', 'XGE'], ['beast', 'Beast', 'TCE'], ['wild-magic', 'Wild Magic', 'TCE'], ['giant', 'Path of the Giant', 'BGG']] },
-    bard: { unlockLevel: 3, options: [['lore', 'Lore', 'PHB'], ['valor', 'Valor', 'PHB'], ['glamour', 'Glamour', 'XGE'], ['swords', 'Swords', 'XGE'], ['whispers', 'Whispers', 'XGE'], ['creation', 'Creation', 'TCE'], ['eloquence', 'Eloquence', 'TCE']] },
-    cleric: { unlockLevel: 1, options: [['knowledge', 'Knowledge', 'PHB'], ['life', 'Life', 'PHB'], ['light', 'Light', 'PHB'], ['nature', 'Nature', 'PHB'], ['tempest', 'Tempest', 'PHB'], ['trickery', 'Trickery', 'PHB'], ['war', 'War', 'PHB'], ['death', 'Death', 'DMG'], ['arcana', 'Arcana', 'SCAG'], ['forge', 'Forge', 'XGE'], ['grave', 'Grave', 'XGE'], ['order', 'Order', 'TCE'], ['peace', 'Peace', 'TCE'], ['twilight', 'Twilight', 'TCE']] },
-    druid: { unlockLevel: 2, options: [['land', 'Land', 'PHB'], ['moon', 'Moon', 'PHB'], ['dreams', 'Dreams', 'XGE'], ['shepherd', 'Shepherd', 'XGE'], ['stars', 'Stars', 'TCE'], ['wildfire', 'Wildfire', 'TCE']] },
-    fighter: { unlockLevel: 3, options: [['champion', 'Champion', 'PHB'], ['battle-master', 'Battle Master', 'PHB'], ['eldritch-knight', 'Eldritch Knight', 'PHB'], ['arcane-archer', 'Arcane Archer', 'XGE'], ['cavalier', 'Cavalier', 'XGE'], ['samurai', 'Samurai', 'XGE'], ['rune-knight', 'Rune Knight', 'TCE'], ['psi-warrior', 'Psi Warrior', 'TCE']] },
-    monk: { unlockLevel: 3, options: [['four-elements', 'Four Elements', 'PHB'], ['open-hand', 'Open Hand', 'PHB'], ['shadow', 'Shadow', 'PHB'], ['drunken-master', 'Drunken Master', 'XGE'], ['kensei', 'Kensei', 'XGE'], ['astral-self', 'Astral Self', 'TCE'], ['mercy', 'Mercy', 'TCE'], ['ascendant-dragon', 'Ascendant Dragon', 'FToD']] },
-    paladin: { unlockLevel: 3, options: [['ancients', 'Ancients', 'PHB'], ['devotion', 'Devotion', 'PHB'], ['vengeance', 'Vengeance', 'PHB'], ['oathbreaker', 'Oathbreaker', 'DMG'], ['conquest', 'Conquest', 'XGE'], ['redemption', 'Redemption', 'XGE'], ['glory', 'Glory', 'TCE'], ['watchers', 'Watchers', 'TCE']] },
-    ranger: { unlockLevel: 3, options: [['beast-master', 'Beast Master', 'PHB'], ['hunter', 'Hunter', 'PHB'], ['gloom-stalker', 'Gloom Stalker', 'XGE'], ['horizon-walker', 'Horizon Walker', 'XGE'], ['monster-slayer', 'Monster Slayer', 'XGE'], ['fey-wanderer', 'Fey Wanderer', 'TCE'], ['swarmkeeper', 'Swarmkeeper', 'TCE'], ['drakewarden', 'Drakewarden', 'FToD']] },
-    rogue: { unlockLevel: 3, options: [['thief', 'Thief', 'PHB'], ['assassin', 'Assassin', 'PHB'], ['arcane-trickster', 'Arcane Trickster', 'PHB'], ['inquisitive', 'Inquisitive', 'XGE'], ['mastermind', 'Mastermind', 'XGE'], ['scout', 'Scout', 'XGE'], ['swashbuckler', 'Swashbuckler', 'XGE'], ['phantom', 'Phantom', 'TCE'], ['soulknife', 'Soulknife', 'TCE']] },
-    sorcerer: { unlockLevel: 1, options: [['draconic', 'Draconic Bloodline', 'PHB'], ['wild-magic', 'Wild Magic', 'PHB'], ['divine-soul', 'Divine Soul', 'XGE'], ['shadow-magic', 'Shadow Magic', 'XGE'], ['aberrant-mind', 'Aberrant Mind', 'TCE'], ['clockwork-soul', 'Clockwork Soul', 'TCE']] },
-    warlock: { unlockLevel: 1, options: [['archfey', 'Archfey', 'PHB'], ['fiend', 'Fiend', 'PHB'], ['great-old-one', 'Great Old One', 'PHB'], ['hexblade', 'Hexblade', 'XGE'], ['celestial', 'Celestial', 'XGE'], ['fathomless', 'Fathomless', 'TCE'], ['genie', 'Genie', 'TCE']] },
-    wizard: { unlockLevel: 2, options: [['abjuration', 'Abjuration', 'PHB'], ['conjuration', 'Conjuration', 'PHB'], ['divination', 'Divination', 'PHB'], ['enchantment', 'Enchantment', 'PHB'], ['evocation', 'Evocation', 'PHB'], ['illusion', 'Illusion', 'PHB'], ['necromancy', 'Necromancy', 'PHB'], ['transmutation', 'Transmutation', 'PHB'], ['war-magic', 'War Magic', 'XGE'], ['bladesinging', 'Bladesinging', 'TCE'], ['order-of-scribes', 'Order of Scribes', 'TCE']] }
-  };
-  const tceFeatureData = [
-    { key: 'cleric-harness-divine-power', classKey: 'cleric', label: 'tceHarnessDivinePowerCleric', unlockLevel: 2, description: 'tceHarnessDivinePowerClericDescription', costs: [{ poolKey: 'class:cleric:channel-divinity', amount: 1 }] },
-    { key: 'druid-wild-companion', classKey: 'druid', label: 'tceWildCompanion', unlockLevel: 2, description: 'tceWildCompanionDescription', costs: [{ poolKey: 'class:druid:wild-shape', amount: 1, alternative: true }, { type: 'spell-slot', alternative: true }] },
-    { key: 'monk-quickened-healing', classKey: 'monk', label: 'tceQuickenedHealing', unlockLevel: 2, costs: [{ poolKey: 'class:monk:ki', amount: 2 }] },
-    { key: 'monk-focused-aim', classKey: 'monk', label: 'tceFocusedAim', unlockLevel: 2, costs: [{ poolKey: 'class:monk:ki', amount: '1-3' }] },
-    { key: 'paladin-harness-divine-power', classKey: 'paladin', label: 'tceHarnessDivinePowerPaladin', unlockLevel: 3, description: 'tceHarnessDivinePowerPaladinDescription', costs: [{ poolKey: 'class:paladin:channel-divinity', amount: 1 }] },
-    { key: 'ranger-favored-foe', classKey: 'ranger', label: 'tceFavoredFoe', unlockLevel: 1 },
-    { key: 'ranger-primal-awareness', classKey: 'ranger', label: 'tcePrimalAwareness', unlockLevel: 3, costs: [{ type: 'spell-slot', additionalUse: true }] },
-    { key: 'ranger-natures-veil', classKey: 'ranger', label: 'tceNaturesVeil', unlockLevel: 10 },
-    { key: 'sorcerer-magical-guidance', classKey: 'sorcerer', label: 'tceMagicalGuidance', unlockLevel: 5, costs: [{ poolKey: 'class:sorcerer:sorcery-points', amount: 1 }] },
-    { key: 'sorcerer-sorcerous-restoration', classKey: 'sorcerer', label: 'tceSorcerousRestoration', unlockLevel: 20, recovery: { poolKey: 'class:sorcerer:sorcery-points', shortRestRecovery: 4 } }
-  ];
-  const sharedPoolConsumers = {
-    bardicInspiration: [
-      { featureKey: 'cutting-words', name: 'Cutting Words', subclassKey: 'lore', level: 3, costs: [{ poolKey: 'class:bard:bardic-inspiration', amount: 1 }] },
-      { featureKey: 'combat-inspiration', name: 'Combat Inspiration', subclassKey: 'valor', level: 3, costs: [{ poolKey: 'class:bard:bardic-inspiration', amount: 1 }] },
-      { featureKey: 'mantle-of-inspiration', name: 'Mantle of Inspiration', subclassKey: 'glamour', level: 3, costs: [{ poolKey: 'class:bard:bardic-inspiration', amount: 1 }] },
-      { featureKey: 'blade-flourish', name: 'Blade Flourish', subclassKey: 'swords', level: 3, costs: [{ poolKey: 'class:bard:bardic-inspiration', amount: 1 }] },
-      { featureKey: 'psychic-blades', name: 'Psychic Blades', subclassKey: 'whispers', level: 3, costs: [{ poolKey: 'class:bard:bardic-inspiration', amount: 1 }] },
-      { featureKey: 'unsettling-words', name: 'Unsettling Words', subclassKey: 'eloquence', level: 3, costs: [{ poolKey: 'class:bard:bardic-inspiration', amount: 1 }] }
-    ],
-    clericChannelDivinity: [
-      { featureKey: 'turn-undead', name: 'Turn Undead', level: 2, costs: [{ poolKey: 'class:cleric:channel-divinity', amount: 1 }] },
-      { featureKey: 'knowledge-of-the-ages', name: 'Knowledge of the Ages', subclassKey: 'knowledge', level: 2, costs: [{ poolKey: 'class:cleric:channel-divinity', amount: 1 }] },
-      { featureKey: 'read-thoughts', name: 'Read Thoughts', subclassKey: 'knowledge', level: 6, costs: [{ poolKey: 'class:cleric:channel-divinity', amount: 1 }] },
-      { featureKey: 'preserve-life', name: 'Preserve Life', subclassKey: 'life', level: 2, costs: [{ poolKey: 'class:cleric:channel-divinity', amount: 1 }] },
-      { featureKey: 'radiance-of-the-dawn', name: 'Radiance of the Dawn', subclassKey: 'light', level: 2, costs: [{ poolKey: 'class:cleric:channel-divinity', amount: 1 }] },
-      { featureKey: 'charm-animals-and-plants', name: 'Charm Animals and Plants', subclassKey: 'nature', level: 2, costs: [{ poolKey: 'class:cleric:channel-divinity', amount: 1 }] },
-      { featureKey: 'destructive-wrath', name: 'Destructive Wrath', subclassKey: 'tempest', level: 2, costs: [{ poolKey: 'class:cleric:channel-divinity', amount: 1 }] },
-      { featureKey: 'invoke-duplicity', name: 'Invoke Duplicity', subclassKey: 'trickery', level: 2, costs: [{ poolKey: 'class:cleric:channel-divinity', amount: 1 }] },
-      { featureKey: 'guided-strike', name: 'Guided Strike', subclassKey: 'war', level: 2, costs: [{ poolKey: 'class:cleric:channel-divinity', amount: 1 }] },
-      { featureKey: 'war-gods-blessing', name: "War God's Blessing", subclassKey: 'war', level: 6, costs: [{ poolKey: 'class:cleric:channel-divinity', amount: 1 }] },
-      { featureKey: 'touch-of-death', name: 'Touch of Death', subclassKey: 'death', level: 2, costs: [{ poolKey: 'class:cleric:channel-divinity', amount: 1 }] },
-      { featureKey: 'arcane-abjuration', name: 'Arcane Abjuration', subclassKey: 'arcana', level: 2, costs: [{ poolKey: 'class:cleric:channel-divinity', amount: 1 }] },
-      { featureKey: 'artisans-blessing', name: "Artisan's Blessing", subclassKey: 'forge', level: 2, costs: [{ poolKey: 'class:cleric:channel-divinity', amount: 1 }] },
-      { featureKey: 'path-to-the-grave', name: 'Path to the Grave', subclassKey: 'grave', level: 2, costs: [{ poolKey: 'class:cleric:channel-divinity', amount: 1 }] },
-      { featureKey: 'orders-demand', name: "Order's Demand", subclassKey: 'order', level: 2, costs: [{ poolKey: 'class:cleric:channel-divinity', amount: 1 }] },
-      { featureKey: 'balm-of-peace', name: 'Balm of Peace', subclassKey: 'peace', level: 2, costs: [{ poolKey: 'class:cleric:channel-divinity', amount: 1 }] },
-      { featureKey: 'twilight-sanctuary', name: 'Twilight Sanctuary', subclassKey: 'twilight', level: 2, costs: [{ poolKey: 'class:cleric:channel-divinity', amount: 1 }] },
-      { featureKey: 'cleric-harness-divine-power', label: 'tceHarnessDivinePowerCleric', tceFeatureKey: 'cleric-harness-divine-power', level: 2, costs: [{ poolKey: 'class:cleric:channel-divinity', amount: 1 }] }
-    ],
-    wildShape: [
-      { featureKey: 'combat-wild-shape', name: 'Combat Wild Shape', subclassKey: 'moon', level: 2, costs: [{ poolKey: 'class:druid:wild-shape', amount: 1 }] },
-      { featureKey: 'circle-forms', name: 'Circle Forms', subclassKey: 'moon', level: 2 },
-      { featureKey: 'elemental-wild-shape', name: 'Elemental Wild Shape', subclassKey: 'moon', level: 10, costs: [{ poolKey: 'class:druid:wild-shape', amount: 2 }] },
-      { featureKey: 'starry-form', label: 'classWildShapeConsumerStarryForm', subclassKey: 'stars', level: 2, costs: [{ poolKey: 'class:druid:wild-shape', amount: 1 }] },
-      { featureKey: 'wildfire-spirit', label: 'classWildShapeConsumerWildfireSpirit', subclassKey: 'wildfire', level: 2, costs: [{ poolKey: 'class:druid:wild-shape', label: 'classWildShapeUseCost', amount: 1, alternative: true }, { type: 'spell-slot', alternative: true }] },
-      { featureKey: 'druid-wild-companion', label: 'tceWildCompanion', tceFeatureKey: 'druid-wild-companion', level: 2, costs: [{ poolKey: 'class:druid:wild-shape', amount: 1, alternative: true }, { type: 'spell-slot', alternative: true }] }
-    ],
-    rage: [
-      { featureKey: 'frenzy', name: 'Frenzy', subclassKey: 'berserker', level: 3 },
-      { featureKey: 'totem-warrior-features', name: 'Totem Warrior Rage features', subclassKey: 'totem-warrior', level: 3 },
-      { featureKey: 'ancestral-protectors', name: 'Ancestral Protectors', subclassKey: 'ancestral-guardian', level: 3 },
-      { featureKey: 'spirit-shield', name: 'Spirit Shield', subclassKey: 'ancestral-guardian', level: 6 },
-      { featureKey: 'storm-aura', name: 'Storm Aura', subclassKey: 'storm-herald', level: 3 },
-      { featureKey: 'fanatical-focus', name: 'Fanatical Focus', subclassKey: 'zealot', level: 6 },
-      { featureKey: 'rage-beyond-death', name: 'Rage Beyond Death', subclassKey: 'zealot', level: 14 },
-      { featureKey: 'bestial-soul', name: 'Beast forms', subclassKey: 'beast', level: 3 },
-      { featureKey: 'giant-rage-features', name: 'Path of the Giant Rage features', subclassKey: 'giant', level: 3 },
-      { featureKey: 'wild-surge', name: 'Wild Surge', subclassKey: 'wild-magic', level: 3 }
-    ],
-    superiorityDice: [
-      { featureKey: 'battle-master-maneuvers', name: 'Battle Master maneuvers', subclassKey: 'battle-master', level: 3, costs: [{ poolKey: 'subclass:fighter:battle-master:superiority-dice', amount: 1 }] }
-    ],
-    psiWarriorDice: [
-      { featureKey: 'protective-field', name: 'Protective Field', subclassKey: 'psi-warrior', level: 3, costs: [{ poolKey: 'subclass:fighter:psi-warrior:psionic-energy-dice', amount: 1 }] },
-      { featureKey: 'psionic-strike', name: 'Psionic Strike', subclassKey: 'psi-warrior', level: 3, costs: [{ poolKey: 'subclass:fighter:psi-warrior:psionic-energy-dice', amount: 1 }] },
-      { featureKey: 'telekinetic-movement', name: 'Telekinetic Movement', subclassKey: 'psi-warrior', level: 7, costs: [{ poolKey: 'subclass:fighter:psi-warrior:psionic-energy-dice', amount: 1, additionalUse: true }] },
-      { featureKey: 'psi-powered-leap', name: 'Psi-Powered Leap', subclassKey: 'psi-warrior', level: 7, costs: [{ poolKey: 'subclass:fighter:psi-warrior:psionic-energy-dice', amount: 1 }] },
-      { featureKey: 'guarded-mind', name: 'Guarded Mind', subclassKey: 'psi-warrior', level: 10, costs: [{ poolKey: 'subclass:fighter:psi-warrior:psionic-energy-dice', amount: 1 }] },
-      { featureKey: 'bulwark-of-force', name: 'Bulwark of Force', subclassKey: 'psi-warrior', level: 15, costs: [{ poolKey: 'subclass:fighter:psi-warrior:psionic-energy-dice', amount: 1, additionalUse: true }] },
-      { featureKey: 'telekinetic-master', name: 'Telekinetic Master', subclassKey: 'psi-warrior', level: 18, costs: [{ poolKey: 'subclass:fighter:psi-warrior:psionic-energy-dice', amount: 1, additionalUse: true }] }
-    ],
-    ki: [
-      { featureKey: 'flurry-of-blows', name: 'Flurry of Blows', level: 2, costs: [{ poolKey: 'class:monk:ki', amount: 1 }] },
-      { featureKey: 'patient-defense', name: 'Patient Defense', level: 2, costs: [{ poolKey: 'class:monk:ki', amount: 1 }] },
-      { featureKey: 'step-of-the-wind', name: 'Step of the Wind', level: 2, costs: [{ poolKey: 'class:monk:ki', amount: 1 }] },
-      { featureKey: 'stunning-strike', name: 'Stunning Strike', level: 5, costs: [{ poolKey: 'class:monk:ki', amount: 1 }] },
-      { featureKey: 'drunkards-luck', name: "Drunkard's Luck", subclassKey: 'drunken-master', level: 6, costs: [{ poolKey: 'class:monk:ki', amount: 2 }] },
-      { featureKey: 'fangs-of-the-fire-snake', name: 'Fangs of the Fire Snake', subclassKey: 'four-elements', level: 3, costs: [{ poolKey: 'class:monk:ki', amount: 1 }, { poolKey: 'class:monk:ki', amount: '1 on a hit for the first extra 1d10 fire damage; each further Ki adds 1d10' }] },
-      { featureKey: 'fist-of-four-thunders', name: 'Fist of Four Thunders', subclassKey: 'four-elements', level: 3, costs: [{ poolKey: 'class:monk:ki', amount: '2 base; +1 per spell level above 1st, maximum 6 total' }] },
-      { featureKey: 'fist-of-unbroken-air', name: 'Fist of Unbroken Air', subclassKey: 'four-elements', level: 3, costs: [{ poolKey: 'class:monk:ki', amount: '2 base; +1 per extra point adds 1d10 damage' }] },
-      { featureKey: 'clench-of-the-north-wind', name: 'Clench of the North Wind', subclassKey: 'four-elements', level: 6, costs: [{ poolKey: 'class:monk:ki', amount: '3 base; +1 per spell level above 2nd, maximum 6 total' }] },
-      { featureKey: 'gong-of-the-summit', name: 'Gong of the Summit', subclassKey: 'four-elements', level: 6, costs: [{ poolKey: 'class:monk:ki', amount: '3 base; +1 per spell level above 2nd, maximum 6 total' }] },
-      { featureKey: 'rush-of-the-gale-spirits', name: 'Rush of the Gale Spirits', subclassKey: 'four-elements', level: 6, costs: [{ poolKey: 'class:monk:ki', amount: '2 base; +1 per spell level above 2nd, maximum 6 total' }] },
-      { featureKey: 'shape-the-flowing-river', name: 'Shape the Flowing River', subclassKey: 'four-elements', level: 6, costs: [{ poolKey: 'class:monk:ki', amount: 1 }] },
-      { featureKey: 'sweeping-cinder-strike', name: 'Sweeping Cinder Strike', subclassKey: 'four-elements', level: 6, costs: [{ poolKey: 'class:monk:ki', amount: '2 base; +1 per spell level above 1st, maximum 6 total' }] },
-      { featureKey: 'water-whip', name: 'Water Whip', subclassKey: 'four-elements', level: 6, costs: [{ poolKey: 'class:monk:ki', amount: '2+; each extra point adds 1d10 damage' }] },
-      { featureKey: 'flames-of-the-phoenix', name: 'Flames of the Phoenix', subclassKey: 'four-elements', level: 11, costs: [{ poolKey: 'class:monk:ki', amount: '4 base; +1 per spell level above 3rd, maximum 6 total' }] },
-      { featureKey: 'mist-stance', name: 'Mist Stance', subclassKey: 'four-elements', level: 11, costs: [{ poolKey: 'class:monk:ki', amount: '4 base; +1 per spell level above 3rd, maximum 6 total' }] },
-      { featureKey: 'ride-the-wind', name: 'Ride the Wind', subclassKey: 'four-elements', level: 11, costs: [{ poolKey: 'class:monk:ki', amount: '4 base; +1 per spell level above 3rd, maximum 6 total' }] },
-      { featureKey: 'breath-of-winter', name: 'Breath of Winter', subclassKey: 'four-elements', level: 17, costs: [{ poolKey: 'class:monk:ki', amount: 6 }] },
-      { featureKey: 'eternal-mountain-defense', name: 'Eternal Mountain Defense', subclassKey: 'four-elements', level: 17, costs: [{ poolKey: 'class:monk:ki', amount: '5 base; +1 per spell level above 4th, maximum 6 total' }] },
-      { featureKey: 'river-of-hungry-flame', name: 'River of Hungry Flame', subclassKey: 'four-elements', level: 17, costs: [{ poolKey: 'class:monk:ki', amount: '5 base; +1 per spell level above 4th, maximum 6 total' }] },
-      { featureKey: 'wave-of-rolling-earth', name: 'Wave of Rolling Earth', subclassKey: 'four-elements', level: 17, costs: [{ poolKey: 'class:monk:ki', amount: 6 }] },
-      { featureKey: 'shadow-arts', name: 'Shadow Arts', subclassKey: 'shadow', level: 3, costs: [{ poolKey: 'class:monk:ki', amount: 2 }] },
-      { featureKey: 'quivering-palm', name: 'Quivering Palm', subclassKey: 'open-hand', level: 17, costs: [{ poolKey: 'class:monk:ki', amount: 3 }] },
-      { featureKey: 'empty-body', name: 'Empty Body', level: 18, costs: [{ poolKey: 'class:monk:ki', amount: 4 }] },
-      { featureKey: 'touch-of-the-long-death', name: 'Touch of the Long Death', subclassKey: 'long-death', level: 17, costs: [{ poolKey: 'class:monk:ki', amount: '1-10' }] },
-      { featureKey: 'mastery-of-death', name: 'Mastery of Death', subclassKey: 'long-death', level: 11, costs: [{ poolKey: 'class:monk:ki', amount: 1 }] },
-      { featureKey: 'searing-sunburst', name: 'Searing Sunburst', subclassKey: 'sun-soul', level: 11, costs: [{ poolKey: 'class:monk:ki', amount: '3+' }] },
-      { featureKey: 'deft-strike', name: 'Deft Strike', subclassKey: 'kensei', level: 3, costs: [{ poolKey: 'class:monk:ki', amount: 1 }] },
-      { featureKey: 'sharpen-the-blade', name: 'Sharpen the Blade', subclassKey: 'kensei', level: 11, costs: [{ poolKey: 'class:monk:ki', amount: '1-3' }] },
-      { featureKey: 'arms-of-the-astral-self', name: 'Arms of the Astral Self', subclassKey: 'astral-self', level: 3, costs: [{ poolKey: 'class:monk:ki', amount: 2 }] },
-      { featureKey: 'visage-of-the-astral-self', name: 'Visage of the Astral Self', subclassKey: 'astral-self', level: 6, costs: [{ poolKey: 'class:monk:ki', amount: 1 }] },
-      { featureKey: 'body-of-the-astral-self', name: 'Body of the Astral Self', subclassKey: 'astral-self', level: 11, costs: [{ poolKey: 'class:monk:ki', amount: 1 }] },
-      { featureKey: 'awakened-astral-self', name: 'Awakened Astral Self', subclassKey: 'astral-self', level: 17, costs: [{ poolKey: 'class:monk:ki', amount: 5 }] },
-      { featureKey: 'hand-of-healing', name: 'Hand of Healing', subclassKey: 'mercy', level: 3, costs: [{ poolKey: 'class:monk:ki', amount: 1 }] },
-      { featureKey: 'hand-of-harm', name: 'Hand of Harm', subclassKey: 'mercy', level: 3, costs: [{ poolKey: 'class:monk:ki', amount: 1 }] },
-      { featureKey: 'hand-of-ultimate-mercy', name: 'Hand of Ultimate Mercy', subclassKey: 'mercy', level: 17, costs: [{ poolKey: 'class:monk:ki', amount: 5 }] },
-      { featureKey: 'breath-of-the-dragon', name: 'Breath of the Dragon', subclassKey: 'ascendant-dragon', level: 3, costs: [{ poolKey: 'class:monk:ki', amount: 1, additionalUse: true }] },
-      { featureKey: 'wings-of-the-dragon', name: 'Wings of the Dragon', subclassKey: 'ascendant-dragon', level: 6, costs: [{ poolKey: 'class:monk:ki', amount: 1, additionalUse: true }] },
-      { featureKey: 'monk-quickened-healing', label: 'tceQuickenedHealing', tceFeatureKey: 'monk-quickened-healing', level: 2, costs: [{ poolKey: 'class:monk:ki', amount: 2 }] },
-      { featureKey: 'monk-focused-aim', label: 'tceFocusedAim', tceFeatureKey: 'monk-focused-aim', level: 2, costs: [{ poolKey: 'class:monk:ki', amount: '1-3' }] },
-    ],
-    paladinChannelDivinity: [
-      { featureKey: 'natures-wrath', name: "Nature's Wrath", subclassKey: 'ancients', level: 3, costs: [{ poolKey: 'class:paladin:channel-divinity', amount: 1 }] },
-      { featureKey: 'turn-the-faithless', name: 'Turn the Faithless', subclassKey: 'ancients', level: 3, costs: [{ poolKey: 'class:paladin:channel-divinity', amount: 1 }] },
-      { featureKey: 'sacred-weapon', name: 'Sacred Weapon', subclassKey: 'devotion', level: 3, costs: [{ poolKey: 'class:paladin:channel-divinity', amount: 1 }] },
-      { featureKey: 'turn-the-unholy', name: 'Turn the Unholy', subclassKey: 'devotion', level: 3, costs: [{ poolKey: 'class:paladin:channel-divinity', amount: 1 }] },
-      { featureKey: 'abjure-enemy', name: 'Abjure Enemy', subclassKey: 'vengeance', level: 3, costs: [{ poolKey: 'class:paladin:channel-divinity', amount: 1 }] },
-      { featureKey: 'vow-of-enmity', name: 'Vow of Enmity', subclassKey: 'vengeance', level: 3, costs: [{ poolKey: 'class:paladin:channel-divinity', amount: 1 }] },
-      { featureKey: 'control-undead', name: 'Control Undead', subclassKey: 'oathbreaker', level: 3, costs: [{ poolKey: 'class:paladin:channel-divinity', amount: 1 }] },
-      { featureKey: 'dreadful-aspect', name: 'Dreadful Aspect', subclassKey: 'oathbreaker', level: 3, costs: [{ poolKey: 'class:paladin:channel-divinity', amount: 1 }] },
-      { featureKey: 'conquering-presence', name: 'Conquering Presence', subclassKey: 'conquest', level: 3, costs: [{ poolKey: 'class:paladin:channel-divinity', amount: 1 }] },
-      { featureKey: 'guided-strike', name: 'Guided Strike', subclassKey: 'conquest', level: 3, costs: [{ poolKey: 'class:paladin:channel-divinity', amount: 1 }] },
-      { featureKey: 'emissary-of-peace', name: 'Emissary of Peace', subclassKey: 'redemption', level: 3, costs: [{ poolKey: 'class:paladin:channel-divinity', amount: 1 }] },
-      { featureKey: 'rebuke-the-violent', name: 'Rebuke the Violent', subclassKey: 'redemption', level: 3, costs: [{ poolKey: 'class:paladin:channel-divinity', amount: 1 }] },
-      { featureKey: 'peerless-athlete', name: 'Peerless Athlete', subclassKey: 'glory', level: 3, costs: [{ poolKey: 'class:paladin:channel-divinity', amount: 1 }] },
-      { featureKey: 'inspiring-smite', name: 'Inspiring Smite', subclassKey: 'glory', level: 3, costs: [{ poolKey: 'class:paladin:channel-divinity', amount: 1 }] },
-      { featureKey: 'watchers-will', name: "Watcher's Will", subclassKey: 'watchers', level: 3, costs: [{ poolKey: 'class:paladin:channel-divinity', amount: 1 }] },
-      { featureKey: 'abjure-the-extraplanar', name: 'Abjure the Extraplanar', subclassKey: 'watchers', level: 3, costs: [{ poolKey: 'class:paladin:channel-divinity', amount: 1 }] },
-      { featureKey: 'paladin-harness-divine-power', label: 'tceHarnessDivinePowerPaladin', tceFeatureKey: 'paladin-harness-divine-power', level: 3, costs: [{ poolKey: 'class:paladin:channel-divinity', amount: 1 }] }
-    ],
-    sorceryPoints: [
-      { featureKey: 'flexible-casting', name: 'Flexible Casting', level: 2, costs: [{ poolKey: 'class:sorcerer:sorcery-points', amount: 'varies by slot level' }] },
-      { featureKey: 'metamagic', name: 'Metamagic', level: 3, costs: [{ poolKey: 'class:sorcerer:sorcery-points', amount: 'varies by option' }] },
-      { featureKey: 'hound-of-ill-omen', name: 'Hound of Ill Omen', subclassKey: 'shadow-magic', level: 6, costs: [{ poolKey: 'class:sorcerer:sorcery-points', amount: 3 }] },
-      { featureKey: 'umbral-form', name: 'Umbral Form', subclassKey: 'shadow-magic', level: 14, costs: [{ poolKey: 'class:sorcerer:sorcery-points', amount: 6 }] },
-      { featureKey: 'psionic-sorcery', name: 'Psionic Sorcery', subclassKey: 'aberrant-mind', level: 6, costs: [{ poolKey: 'class:sorcerer:sorcery-points', amount: 'spell level' }] },
-      { featureKey: 'revelation-in-flesh', name: 'Revelation in Flesh', subclassKey: 'aberrant-mind', level: 14, costs: [{ poolKey: 'class:sorcerer:sorcery-points', amount: '1 per manifestation' }] },
-      { featureKey: 'warping-implosion', name: 'Warping Implosion', subclassKey: 'aberrant-mind', level: 18, costs: [{ poolKey: 'class:sorcerer:sorcery-points', amount: 5, additionalUse: true }] },
-      { featureKey: 'bastion-of-law', name: 'Bastion of Law', subclassKey: 'clockwork-soul', level: 6, costs: [{ poolKey: 'class:sorcerer:sorcery-points', amount: '1-5' }] },
-      { featureKey: 'trance-of-order', name: 'Trance of Order', subclassKey: 'clockwork-soul', level: 14, costs: [{ poolKey: 'class:sorcerer:sorcery-points', amount: 5, alternative: true }] },
-      { featureKey: 'clockwork-cavalcade', name: 'Clockwork Cavalcade', subclassKey: 'clockwork-soul', level: 18, costs: [{ poolKey: 'class:sorcerer:sorcery-points', amount: 7, alternative: true }] },
-      { featureKey: 'sorcerer-magical-guidance', label: 'tceMagicalGuidance', tceFeatureKey: 'sorcerer-magical-guidance', level: 5, costs: [{ poolKey: 'class:sorcerer:sorcery-points', amount: 1 }] }
-    ],
-    soulknifeDice: [
-      { featureKey: 'psi-bolstered-knack', name: 'Psi-Bolstered Knack', subclassKey: 'soulknife', level: 3, costs: [{ poolKey: 'subclass:rogue:soulknife:psionic-energy-dice', amount: 1 }] },
-      { featureKey: 'psychic-whispers', name: 'Psychic Whispers', subclassKey: 'soulknife', level: 3, costs: [{ poolKey: 'subclass:rogue:soulknife:psionic-energy-dice', amount: 1, additionalUse: true }] },
-      { featureKey: 'homing-strikes', name: 'Homing Strikes', subclassKey: 'soulknife', level: 9, costs: [{ poolKey: 'subclass:rogue:soulknife:psionic-energy-dice', amount: 1 }] },
-      { featureKey: 'psychic-teleportation', name: 'Psychic Teleportation', subclassKey: 'soulknife', level: 9, costs: [{ poolKey: 'subclass:rogue:soulknife:psionic-energy-dice', amount: 1 }] },
-      { featureKey: 'psychic-veil', name: 'Psychic Veil', subclassKey: 'soulknife', level: 13, costs: [{ poolKey: 'subclass:rogue:soulknife:psionic-energy-dice', amount: 1, additionalUse: true }] },
-      { featureKey: 'rend-mind', name: 'Rend Mind', subclassKey: 'soulknife', level: 17, costs: [{ poolKey: 'subclass:rogue:soulknife:psionic-energy-dice', amount: 3 }] }
-    ]
-  };
-  const classResourceData = [
-    { classKey: 'artificer', key: 'flash-of-genius', label: 'Flash of Genius', level: 7, maximum: { type: 'ability', ability: 'int', minimum: 1 }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'artificer', key: 'spell-storing-item', label: 'Spell-Storing Item', level: 11, maximum: { type: 'ability-times', factor: 2, ability: 'int', minimum: 2 }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'artificer', subclassKey: 'alchemist', key: 'experimental-elixir', label: 'Experimental Elixir', level: 3, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'TCE', notes: ['classExperimentalElixirFreeCreation'], costs: [{ type: 'spell-slot', additionalUse: true }] },
-    { classKey: 'artificer', subclassKey: 'alchemist', key: 'restorative-reagents', label: 'Restorative Reagents', level: 9, maximum: { type: 'ability', ability: 'int', minimum: 1 }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'artificer', subclassKey: 'armorer', key: 'defensive-field', label: 'Defensive Field', level: 3, maximum: { type: 'pb' }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'artificer', subclassKey: 'artillerist', key: 'eldritch-cannon', label: 'Eldritch Cannon', level: 3, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', concurrentLimitByLevel: [[3, 1], [15, 2]], notes: ['classEldritchCannonFreeCreation'], costs: [{ type: 'spell-slot', additionalUse: true }], source: 'TCE' },
-    { classKey: 'artificer', subclassKey: 'battle-smith', key: 'arcane-jolt', label: 'Arcane Jolt', level: 9, maximum: { type: 'ability', ability: 'int', minimum: 1 }, cooldown: '長休', source: 'TCE', usageGate: 'once-per-turn' },
-    { classKey: 'barbarian', key: 'rage', label: 'Rage', level: 1, maximum: { type: 'barbarian-rage' }, cooldown: '長休', source: 'PHB', shared: true, consumers: sharedPoolConsumers.rage },
-    { classKey: 'barbarian', subclassKey: 'ancestral-guardian', key: 'consult-the-spirits', label: 'Consult the Spirits', level: 10, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'XGE' },
-    { classKey: 'barbarian', subclassKey: 'wild-magic', key: 'bolstering-magic', label: 'Bolstering Magic', level: 6, maximum: { type: 'pb' }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'bard', key: 'bardic-inspiration', label: 'Bardic Inspiration', level: 1, maximum: { type: 'ability', ability: 'cha', minimum: 1 }, cooldown: '長休', recoveryFromLevel: [{ level: 5, cooldown: '短休' }], initiativeRecovery: 1, initiativeRecoveryFromLevel: 20, initiativeRecoveryWhenEmpty: true, source: 'PHB', shared: true, consumers: sharedPoolConsumers.bardicInspiration },
-    { classKey: 'bard', subclassKey: 'glamour', key: 'enthralling-performance', label: 'Enthralling Performance', level: 3, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'XGE' },
-    { classKey: 'bard', subclassKey: 'glamour', key: 'mantle-of-majesty', label: 'Mantle of Majesty', level: 6, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'XGE' },
-    { classKey: 'bard', subclassKey: 'glamour', key: 'unbreakable-majesty', label: 'Unbreakable Majesty', level: 14, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'XGE' },
-    { classKey: 'bard', subclassKey: 'whispers', key: 'words-of-terror', label: 'Words of Terror', level: 3, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'XGE' },
-    { classKey: 'bard', subclassKey: 'whispers', key: 'mantle-of-whispers', label: 'Mantle of Whispers', level: 6, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'XGE' },
-    { classKey: 'bard', subclassKey: 'whispers', key: 'shadow-lore', label: 'Shadow Lore', level: 14, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'XGE' },
-    { classKey: 'bard', subclassKey: 'creation', key: 'performance-of-creation', label: 'Performance of Creation', level: 3, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'TCE', costs: [{ type: 'spell-slot', minimumLevel: 2, additionalUse: true }] },
-    { classKey: 'bard', subclassKey: 'creation', key: 'animating-performance', label: 'Animating Performance', level: 6, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'TCE', costs: [{ type: 'spell-slot', minimumLevel: 3, additionalUse: true }] },
-    { classKey: 'bard', subclassKey: 'eloquence', key: 'universal-speech', label: 'Universal Speech', level: 6, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'bard', subclassKey: 'eloquence', key: 'infectious-inspiration', label: 'Infectious Inspiration', level: 14, maximum: { type: 'ability', ability: 'cha', minimum: 1 }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'cleric', key: 'divine-intervention', label: 'Divine Intervention', level: 10, maximum: { type: 'fixed', value: 1 }, cooldown: '特別', recoveryTrigger: 'divine-intervention-success', source: 'PHB' },
-    { classKey: 'cleric', key: 'channel-divinity', label: 'Channel Divinity', level: 2, maximum: { type: 'cleric-channel-divinity' }, cooldown: '短休', source: 'PHB', shared: true, consumers: sharedPoolConsumers.clericChannelDivinity },
-    { classKey: 'cleric', subclassKey: 'knowledge', key: 'visions-of-the-past', label: 'Visions of the Past', level: 17, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'PHB' },
-    { classKey: 'cleric', subclassKey: 'light', key: 'warding-flare', label: 'Warding Flare', level: 1, maximum: { type: 'ability', ability: 'wis', minimum: 1 }, cooldown: '長休', source: 'PHB' },
-    { classKey: 'cleric', subclassKey: 'tempest', key: 'wrath-of-the-storm', label: 'Wrath of the Storm', level: 1, maximum: { type: 'ability', ability: 'wis', minimum: 1 }, cooldown: '長休', source: 'PHB' },
-    { classKey: 'cleric', subclassKey: 'grave', key: 'sentinel-at-deaths-door', label: "Sentinel at Death's Door", level: 6, maximum: { type: 'ability', ability: 'wis', minimum: 1 }, cooldown: '長休', source: 'XGE' },
-    { classKey: 'cleric', subclassKey: 'order', key: 'embodiment-of-the-law', label: 'Embodiment of the Law', level: 6, maximum: { type: 'ability', ability: 'wis', minimum: 1 }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'cleric', subclassKey: 'peace', key: 'emboldening-bond', label: 'Emboldening Bond', level: 1, maximum: { type: 'pb' }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'cleric', subclassKey: 'twilight', key: 'steps-of-night', label: 'Steps of Night', level: 6, maximum: { type: 'pb' }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'cleric', subclassKey: 'twilight', key: 'eyes-of-night', label: 'Eyes of Night', level: 1, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'TCE', costs: [{ type: 'spell-slot', additionalUse: true }] },
-    { classKey: 'cleric', subclassKey: 'war', key: 'war-priest', label: 'War Priest', level: 1, maximum: { type: 'ability', ability: 'wis', minimum: 1 }, cooldown: '長休', source: 'PHB' },
-    { classKey: 'cleric', tceFeatureKey: 'cleric-harness-divine-power', key: 'harness-divine-power', label: 'Harness Divine Power', level: 2, maximum: { type: 'level-tiers', tiers: [[2, 1], [6, 2], [18, 3]] }, cooldown: '長休', source: 'TCE', costs: [{ poolKey: 'class:cleric:channel-divinity', amount: 1 }], spellSlotRecovery: { amount: 1, maxLevelFormula: { type: 'half-pb-up' } } },
-    { classKey: 'druid', key: 'wild-shape', label: 'Wild Shape', level: 2, maximum: { type: 'level-tiers', tiers: [[2, 2], [20, 0]] }, cooldown: '短休', source: 'PHB', shared: true, consumers: sharedPoolConsumers.wildShape },
-    { classKey: 'druid', subclassKey: 'dreams', key: 'balm-of-the-summer-court', label: 'Balm of the Summer Court', level: 2, maximum: { type: 'class-level', die: 'd6' }, cooldown: '長休', source: 'XGE', poolMode: 'dice' },
-    { classKey: 'druid', subclassKey: 'dreams', key: 'hidden-paths', label: 'Hidden Paths', level: 10, maximum: { type: 'ability', ability: 'wis', minimum: 1 }, cooldown: '長休', source: 'XGE' },
-    { classKey: 'druid', subclassKey: 'shepherd', key: 'spirit-totem', label: 'Spirit Totem', level: 2, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'XGE' },
-    { classKey: 'druid', subclassKey: 'stars', key: 'star-map-guiding-bolt', label: 'Star Map', level: 2, maximum: { type: 'pb' }, cooldown: '長休', source: 'TCE', poolMode: 'free-cast', notes: ['classStarMapGuidingBoltNote'] },
-    { classKey: 'druid', subclassKey: 'stars', key: 'cosmic-omen', label: 'Cosmic Omen', level: 6, maximum: { type: 'pb' }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'druid', subclassKey: 'wildfire', key: 'cauterizing-flames', label: 'Cauterizing Flames', level: 10, maximum: { type: 'ability', ability: 'wis', minimum: 1 }, cooldown: '長休', source: 'TCE', relatedFeatureCosts: [{ featureKey: 'wildfire-spirit', name: 'Wildfire Spirit', costs: [{ poolKey: 'class:druid:wild-shape', label: 'classWildShapeUseCost', amount: 1, alternative: true }, { type: 'spell-slot', alternative: true }] }] },
-    { classKey: 'fighter', key: 'second-wind', label: 'Second Wind', level: 1, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'PHB' },
-    { classKey: 'fighter', key: 'action-surge', label: 'Action Surge', level: 2, maximum: { type: 'level-tiers', tiers: [[1, 1], [17, 2]] }, cooldown: '短休', source: 'PHB', usageGate: 'once-on-your-turn' },
-    { classKey: 'fighter', key: 'indomitable', label: 'Indomitable', level: 9, maximum: { type: 'level-tiers', tiers: [[9, 1], [13, 2], [17, 3]] }, cooldown: '長休', source: 'PHB' },
-    { classKey: 'fighter', subclassKey: 'battle-master', key: 'superiority-dice', label: 'Superiority Dice', level: 3, maximum: { type: 'level-tiers', tiers: [[3, 4], [7, 5], [15, 6]] }, dieByLevel: [[3, 'd8'], [10, 'd10'], [18, 'd12']], cooldown: '短休', initiativeRecovery: 1, initiativeRecoveryFromLevel: 15, initiativeRecoveryWhenEmpty: true, source: 'PHB', shared: true, poolMode: 'dice', dicePoolGroup: 'superiority-dice', dicePoolLabel: 'Superiority Dice', consumers: sharedPoolConsumers.superiorityDice },
-    { classKey: 'fighter', subclassKey: 'arcane-archer', key: 'arcane-shot', label: 'Arcane Shot', level: 3, maximum: { type: 'fixed', value: 2 }, cooldown: '短休', initiativeRecovery: 1, initiativeRecoveryFromLevel: 15, initiativeRecoveryWhenEmpty: true, source: 'XGE' },
-    { classKey: 'fighter', subclassKey: 'cavalier', key: 'unwavering-mark', label: 'Unwavering Mark', level: 3, maximum: { type: 'ability', ability: 'str', minimum: 1 }, cooldown: '長休', source: 'XGE' },
-    { classKey: 'fighter', subclassKey: 'cavalier', key: 'warding-maneuver', label: 'Warding Maneuver', level: 7, maximum: { type: 'ability', ability: 'con', minimum: 1 }, cooldown: '長休', source: 'XGE' },
-    { classKey: 'fighter', subclassKey: 'samurai', key: 'fighting-spirit', label: 'Fighting Spirit', level: 3, maximum: { type: 'fixed', value: 3 }, cooldown: '長休', initiativeRecovery: 1, initiativeRecoveryFromLevel: 10, initiativeRecoveryWhenEmpty: true, source: 'XGE' },
-    { classKey: 'fighter', subclassKey: 'samurai', key: 'strength-before-death', label: 'Strength Before Death', level: 18, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'XGE' },
-    { classKey: 'fighter', subclassKey: 'rune-knight', key: 'giants-might', label: "Giant's Might", level: 3, maximum: { type: 'pb' }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'fighter', subclassKey: 'rune-knight', key: 'runic-shield', label: 'Runic Shield', level: 7, maximum: { type: 'pb' }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'fighter', subclassKey: 'psi-warrior', key: 'psionic-energy-dice', label: 'Psionic Energy Dice', level: 3, maximum: { type: 'twice-pb' }, dieByLevel: [[3, 'd6'], [5, 'd8'], [11, 'd10'], [17, 'd12']], cooldown: '長休', source: 'TCE', shared: true, initiativeRecovery: 1, initiativeRecoveryWhenEmpty: true, poolMode: 'dice', consumers: sharedPoolConsumers.psiWarriorDice },
-    { classKey: 'fighter', subclassKey: 'psi-warrior', key: 'bulwark-of-force', label: 'Bulwark of Force', level: 15, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'TCE', costs: [{ poolKey: 'subclass:fighter:psi-warrior:psionic-energy-dice', additionalUse: true }] },
-    { classKey: 'fighter', subclassKey: 'psi-warrior', key: 'telekinetic-master', label: 'Telekinetic Master', level: 18, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'TCE', costs: [{ poolKey: 'subclass:fighter:psi-warrior:psionic-energy-dice', additionalUse: true }] },
-    { classKey: 'monk', key: 'ki', label: 'Ki', level: 2, maximum: { type: 'class-level' }, cooldown: '短休', initiativeRecovery: 4, initiativeRecoveryFromLevel: 20, initiativeRecoveryWhenEmpty: true, source: 'PHB', shared: true, poolMode: 'points', consumers: sharedPoolConsumers.ki },
-    { classKey: 'monk', subclassKey: 'mercy', key: 'hand-of-ultimate-mercy', label: 'Hand of Ultimate Mercy', level: 17, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'TCE', costs: [{ poolKey: 'class:monk:ki', amount: 5 }] },
-    { classKey: 'monk', subclassKey: 'ascendant-dragon', key: 'breath-of-the-dragon', label: 'Breath of the Dragon', level: 3, maximum: { type: 'pb' }, cooldown: '長休', source: 'FToD', costs: [{ poolKey: 'class:monk:ki', additionalUse: true }] },
-    { classKey: 'monk', subclassKey: 'ascendant-dragon', key: 'wings-of-the-dragon', label: 'Wings of the Dragon', level: 6, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'FToD', costs: [{ poolKey: 'class:monk:ki', additionalUse: true }] },
-    { classKey: 'paladin', key: 'divine-sense', label: 'Divine Sense', level: 1, maximum: { type: 'ability-plus', ability: 'cha', amount: 1, minimum: 1 }, cooldown: '長休', source: 'PHB' },
-    { classKey: 'paladin', key: 'lay-on-hands', label: 'Lay on Hands', level: 1, maximum: { type: 'class-level-times', factor: 5 }, cooldown: '長休', source: 'PHB', poolMode: 'hit-points' },
-    { classKey: 'paladin', key: 'channel-divinity', label: 'Channel Divinity', level: 3, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'PHB', shared: true, consumers: sharedPoolConsumers.paladinChannelDivinity },
-    { classKey: 'paladin', subclassKey: 'glory', key: 'glorious-defense', label: 'Glorious Defense', level: 15, maximum: { type: 'ability', ability: 'cha', minimum: 1 }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'paladin', subclassKey: 'watchers', key: 'vigilant-rebuke', label: 'Vigilant Rebuke', level: 15, maximum: { type: 'ability', ability: 'cha', minimum: 1 }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'paladin', tceFeatureKey: 'paladin-harness-divine-power', key: 'harness-divine-power', label: 'Harness Divine Power', level: 3, maximum: { type: 'level-tiers', tiers: [[3, 1], [7, 2], [15, 3]] }, cooldown: '長休', source: 'TCE', costs: [{ poolKey: 'class:paladin:channel-divinity', amount: 1 }], spellSlotRecovery: { amount: 1, maxLevelFormula: { type: 'half-pb-up' } } },
-    { classKey: 'ranger', subclassKey: 'horizon-walker', key: 'detect-portal', label: 'Detect Portal', level: 3, maximum: { type: 'ability', ability: 'wis', minimum: 1 }, cooldown: '長休', source: 'XGE' },
-    { classKey: 'ranger', subclassKey: 'horizon-walker', key: 'ethereal-step', label: 'Ethereal Step', level: 7, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'XGE' },
-    { classKey: 'ranger', subclassKey: 'monster-slayer', key: 'magic-users-nemesis', label: "Magic-User's Nemesis", level: 11, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'XGE' },
-    { classKey: 'ranger', subclassKey: 'fey-wanderer', key: 'fey-reinforcements', label: 'Fey Reinforcements', level: 11, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'TCE', notes: ['classFeyReinforcementsFreeCasting'], costs: [{ type: 'spell-slot', additionalUse: true }] },
-    { classKey: 'ranger', subclassKey: 'fey-wanderer', key: 'misty-wanderer', label: 'Misty Wanderer', level: 15, maximum: { type: 'ability', ability: 'wis', minimum: 1 }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'ranger', subclassKey: 'swarmkeeper', key: 'writhing-tide', label: 'Writhing Tide', level: 7, maximum: { type: 'pb' }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'ranger', subclassKey: 'drakewarden', key: 'drake-companion', label: 'Drake Companion', level: 3, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'FToD', costs: [{ type: 'spell-slot', additionalUse: true }] },
-    { classKey: 'ranger', subclassKey: 'drakewarden', key: 'drakes-breath', label: "Drake's Breath", level: 11, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'FToD', costs: [{ type: 'spell-slot', minimumLevel: 3, additionalUse: true }] },
-    { classKey: 'ranger', tceFeatureKey: 'ranger-favored-foe', key: 'favored-foe', label: 'Favored Foe', level: 1, maximum: { type: 'pb' }, cooldown: '長休', source: 'TCE', effectGate: 'favored-foe-damage-on-your-turn' },
-    { classKey: 'ranger', tceFeatureKey: 'ranger-natures-veil', key: 'natures-veil', label: "Nature's Veil", level: 10, maximum: { type: 'pb' }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'rogue', key: 'stroke-of-luck', label: 'Stroke of Luck', level: 20, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'PHB' },
-    { classKey: 'rogue', subclassKey: 'arcane-trickster', key: 'spell-thief', label: 'Spell Thief', level: 17, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'PHB' },
-    { classKey: 'rogue', subclassKey: 'inquisitive', key: 'unerring-eye', label: 'Unerring Eye', level: 9, maximum: { type: 'ability', ability: 'wis', minimum: 1 }, cooldown: '長休', source: 'XGE' },
-    { classKey: 'rogue', subclassKey: 'swashbuckler', key: 'master-duelist', label: 'Master Duelist', level: 17, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'XGE' },
-    { classKey: 'rogue', subclassKey: 'phantom', key: 'wails-from-the-grave', label: 'Wails from the Grave', level: 3, maximum: { type: 'pb' }, cooldown: '長休', source: 'TCE', costs: [{ poolKey: 'subclass:rogue:phantom:soul-trinkets', amount: 1, alternative: true, minimumClassLevel: 9 }] },
-    { classKey: 'rogue', subclassKey: 'phantom', key: 'soul-trinkets', label: 'Soul Trinkets', level: 9, maximum: { type: 'pb' }, cooldown: '手動', source: 'TCE', initialValue: 0, poolMode: 'accumulative', accumulative: true, recoveryEvents: [{ key: 'classTriggerSoulTrinketDeath' }], notes: ['classSoulTrinketPassiveBenefits', 'classSoulTrinketAskSpirit'], longRestRecoveryFromLevel: [{ level: 17, amount: 1, whenEmpty: true }] },
-    { classKey: 'rogue', subclassKey: 'phantom', key: 'ghost-walk', label: 'Ghost Walk', level: 13, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'TCE', costs: [{ poolKey: 'subclass:rogue:phantom:soul-trinkets', amount: 1, alternative: true }] },
-    { classKey: 'rogue', subclassKey: 'soulknife', key: 'psionic-energy-dice', label: 'Psionic Energy Dice', level: 3, maximum: { type: 'twice-pb' }, dieByLevel: [[3, 'd6'], [5, 'd8'], [11, 'd10'], [17, 'd12']], cooldown: '長休', source: 'TCE', shared: true, shortRestRecovery: 1, initiativeRecovery: 1, initiativeRecoveryWhenEmpty: true, poolMode: 'dice', consumers: sharedPoolConsumers.soulknifeDice },
-    { classKey: 'rogue', subclassKey: 'soulknife', key: 'psychic-whispers', label: 'Psychic Whispers', level: 3, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'TCE', costs: [{ poolKey: 'subclass:rogue:soulknife:psionic-energy-dice', amount: 1, additionalUse: true }] },
-    { classKey: 'rogue', subclassKey: 'soulknife', key: 'psychic-veil', label: 'Psychic Veil', level: 13, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'TCE', costs: [{ poolKey: 'subclass:rogue:soulknife:psionic-energy-dice', amount: 1, additionalUse: true }] },
-    { classKey: 'sorcerer', key: 'sorcery-points', label: 'Sorcery Points', level: 2, maximum: { type: 'class-level' }, cooldown: '長休', source: 'PHB', shared: true, poolMode: 'points', consumers: sharedPoolConsumers.sorceryPoints },
-    { classKey: 'sorcerer', subclassKey: 'wild-magic', key: 'tides-of-chaos', label: 'Tides of Chaos', level: 1, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'PHB', recoveryTrigger: 'wild-magic-surge' },
-    { classKey: 'sorcerer', subclassKey: 'divine-soul', key: 'favored-by-the-gods', label: 'Favored by the Gods', level: 1, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'XGE' },
-    { classKey: 'sorcerer', subclassKey: 'shadow-magic', key: 'strength-of-the-grave', label: 'Strength of the Grave', level: 1, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'XGE' },
-    { classKey: 'sorcerer', subclassKey: 'clockwork-soul', key: 'restore-balance', label: 'Restore Balance', level: 1, maximum: { type: 'pb' }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'sorcerer', subclassKey: 'clockwork-soul', key: 'trance-of-order', label: 'Trance of Order', level: 14, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'TCE', costs: [{ poolKey: 'class:sorcerer:sorcery-points', amount: 5, alternative: true }] },
-    { classKey: 'sorcerer', subclassKey: 'clockwork-soul', key: 'clockwork-cavalcade', label: 'Clockwork Cavalcade', level: 18, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'TCE', costs: [{ poolKey: 'class:sorcerer:sorcery-points', amount: 7, alternative: true }] },
-    { classKey: 'sorcerer', subclassKey: 'aberrant-mind', key: 'warping-implosion', label: 'Warping Implosion', level: 18, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'TCE', costs: [{ poolKey: 'class:sorcerer:sorcery-points', amount: 5, additionalUse: true }] },
-    { classKey: 'warlock', key: 'eldritch-master', label: 'Eldritch Master', level: 20, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'PHB', recoveryTarget: 'class:warlock:pact-slots' },
-    { classKey: 'warlock', subclassKey: 'archfey', key: 'fey-presence', label: 'Fey Presence', level: 1, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'PHB' },
-    { classKey: 'warlock', subclassKey: 'archfey', key: 'misty-escape', label: 'Misty Escape', level: 6, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'PHB' },
-    { classKey: 'warlock', subclassKey: 'archfey', key: 'dark-delirium', label: 'Dark Delirium', level: 14, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'PHB' },
-    { classKey: 'warlock', subclassKey: 'fiend', key: 'dark-ones-own-luck', label: "Dark One's Own Luck", level: 6, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'PHB' },
-    { classKey: 'warlock', subclassKey: 'fiend', key: 'hurl-through-hell', label: 'Hurl Through Hell', level: 14, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'PHB' },
-    { classKey: 'warlock', subclassKey: 'great-old-one', key: 'entropic-ward', label: 'Entropic Ward', level: 6, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'PHB' },
-    { classKey: 'warlock', subclassKey: 'hexblade', key: 'hexblades-curse', label: "Hexblade's Curse", level: 1, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'XGE' },
-    { classKey: 'warlock', subclassKey: 'hexblade', key: 'accursed-specter', label: 'Accursed Specter', level: 6, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'XGE' },
-    { classKey: 'warlock', subclassKey: 'celestial', key: 'healing-light', label: 'Healing Light', level: 1, maximum: { type: 'class-level-plus-one', die: 'd6' }, cooldown: '長休', source: 'XGE' },
-    { classKey: 'warlock', subclassKey: 'celestial', key: 'searing-vengeance', label: 'Searing Vengeance', level: 14, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'XGE' },
-    { classKey: 'warlock', subclassKey: 'fathomless', key: 'tentacle-of-the-deeps', label: 'Tentacle of the Deeps', level: 1, maximum: { type: 'pb' }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'warlock', subclassKey: 'fathomless', key: 'fathomless-plunge', label: 'Fathomless Plunge', level: 14, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'warlock', subclassKey: 'genie', key: 'bottled-respite', label: 'Bottled Respite', level: 1, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'TCE', effectDuration: { formula: { type: 'twice-pb' }, unit: 'hours' } },
-    { classKey: 'warlock', subclassKey: 'genie', key: 'elemental-gift', label: 'Elemental Gift', level: 6, maximum: { type: 'pb' }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'wizard', subclassKey: 'conjuration', key: 'benign-transposition', label: 'Benign Transposition', level: 6, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'PHB', recoveryTrigger: 'conjuration-spell-slot' },
-    { classKey: 'wizard', subclassKey: 'divination', key: 'portent', label: 'Portent', level: 2, maximum: { type: 'level-tiers', tiers: [[2, 2], [14, 3]] }, cooldown: '長休', source: 'PHB' },
-    { classKey: 'wizard', subclassKey: 'divination', key: 'third-eye', label: 'Third Eye', level: 10, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'PHB' },
-    { classKey: 'wizard', subclassKey: 'evocation', key: 'overchannel', label: 'Overchannel', level: 14, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'PHB', costs: [{ type: 'damage', additionalUse: true }] },
-    { classKey: 'wizard', subclassKey: 'illusion', key: 'illusory-self', label: 'Illusory Self', level: 10, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'PHB' },
-    { classKey: 'wizard', subclassKey: 'transmutation', key: 'shapechanger', label: 'Shapechanger', level: 10, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'PHB' },
-    { classKey: 'wizard', subclassKey: 'transmutation', key: 'major-transformation', label: 'Major Transformation', level: 14, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'PHB', consumesItem: "Transmuter's Stone" },
-    { classKey: 'wizard', key: 'signature-spell-1', label: 'Signature Spell 1', level: 20, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'PHB', poolMode: 'free-cast' },
-    { classKey: 'wizard', key: 'signature-spell-2', label: 'Signature Spell 2', level: 20, maximum: { type: 'fixed', value: 1 }, cooldown: '短休', source: 'PHB', poolMode: 'free-cast' },
-    { classKey: 'wizard', subclassKey: 'war-magic', key: 'power-surge', label: 'Power Surge', level: 2, maximum: { type: 'ability', ability: 'int', minimum: 1 }, cooldown: '長休', initialValue: 1, longRestResetTo: 1, recoveryEvents: [{ key: 'classTriggerCounterspellDispel' }, { key: 'classTriggerArcaneDeflectionWhenEmpty' }], source: 'XGE' },
-    { classKey: 'wizard', subclassKey: 'bladesinging', key: 'bladesong', label: 'Bladesong', level: 2, maximum: { type: 'pb' }, cooldown: '長休', source: 'TCE' },
-    { classKey: 'wizard', subclassKey: 'order-of-scribes', key: 'manifest-mind', label: 'Manifest Mind', level: 6, maximum: { type: 'fixed', value: 1 }, cooldown: '長休', source: 'TCE', costs: [{ type: 'spell-slot', additionalUse: true }] }
-  ];
+  const classResourceCatalog = app.classResourceCatalog;
+  if (!classResourceCatalog) throw new Error('Class resource data is unavailable.');
+  const hitDice = classResourceCatalog.hitDice;
+  const progressions = classResourceCatalog.progressions;
+  const regularSlots = classResourceCatalog.regularSlots;
+  const pactSlots = classResourceCatalog.pactSlots;
+  const classPresets = classResourceCatalog.classPresets;
+  const abilityScores = classResourceCatalog.abilityScores;
+  const classSubclassData = classResourceCatalog.classSubclassData;
+  const tceFeatureData = classResourceCatalog.tceFeatureData;
+  const sharedPoolConsumers = classResourceCatalog.sharedPoolConsumers;
+  const classResourceData = classResourceCatalog.classResourceData;
   const params = new URLSearchParams(window.location.search);
   const storedDb = JSON.parse(localStorage.getItem(storageKey) || '{}');
   if (normalizeLegacyRestTerminology(storedDb)) localStorage.setItem(storageKey, JSON.stringify(storedDb));
@@ -498,6 +184,8 @@
   if (!flexibleCastingRules) throw new Error('Flexible Casting rules are unavailable.');
   const resourcePools = app.resourcePools;
   if (!resourcePools) throw new Error('Resource pools are unavailable.');
+  const hitPointsViewModule = app.hitPointsView;
+  if (!hitPointsViewModule) throw new Error('Hit point view is unavailable.');
   const modalElement = document.getElementById('managementModal');
   const roleModalElement = document.getElementById('roleCreateModal');
   const resourceCountModalElement = document.getElementById('resourceCountModal');
@@ -510,6 +198,17 @@
   state.resourceDetailsModal = bootstrap.Modal.getOrCreateInstance(resourceDetailsModalElement);
   state.hitPointsModifierModal = bootstrap.Modal.getOrCreateInstance(hitPointsModifierModalElement);
   state.hitPointsRemoveConfirmModal = bootstrap.Modal.getOrCreateInstance(hitPointsRemoveConfirmModalElement);
+  const hitPointsView = hitPointsViewModule.create({
+    state: state,
+    hitPoints: hitPoints,
+    t: t,
+    setText: setText,
+    createElement: createElement,
+    resourceState: resourceState,
+    currentResources: currentResources,
+    classBuilderMetadataFromResources: classBuilderMetadataFromResources,
+    saveHitPointStates: saveHitPointStates
+  });
   resourceDetailsModalElement.querySelector('.modal-dialog').addEventListener('click', function () {
     state.resourceDetailsModal.hide();
   });
@@ -1657,306 +1356,6 @@
     else if (!resources.length) setText(document.getElementById('emptyState'), t('emptyCharacterResources'));
   }
 
-  function getHitPointState() {
-    if (!state.character) return null;
-    if (!Object.prototype.hasOwnProperty.call(state.hitPointStates, state.character)) {
-      state.hitPointStates[state.character] = hitPoints.createState();
-    }
-    return state.hitPointStates[state.character];
-  }
-
-  function calculateHitPointBaseMaximum(hitPointState) {
-    const metadata = classBuilderMetadataFromResources(currentResources());
-    if (!metadata || !metadata.abilityScores) return null;
-    return hitPoints.calculateBaseMaximum(
-      metadata.classConfigs,
-      metadata.abilityScores.con,
-      hitPointState.perLevelOffset,
-      hitPointState.constantOffset
-    );
-  }
-
-  function calculateHitPointMaximum(hitPointState) {
-    const baseMaximum = calculateHitPointBaseMaximum(hitPointState);
-    return baseMaximum === null ? null : hitPoints.calculateMaximum(baseMaximum, hitPointState);
-  }
-
-  function createHitPointModifierTag(type, modifier, index) {
-    const item = createElement('span', 'hp-modifier-tag-item');
-    item.setAttribute('role', 'listitem');
-    const amount = typeof modifier === 'number' ? modifier : modifier.amount;
-    const text = (amount > 0 ? '+' : '') + String(amount);
-    const tag = createElement('button', 'hp-modifier-tag', text);
-    tag.type = 'button';
-    tag.dataset.action = 'remove-hit-point-modifier';
-    tag.dataset.type = type;
-    if (index !== null) tag.dataset.index = String(index);
-    if (type === 'temporary') {
-      tag.classList.add('hp-modifier-tag-temporary');
-    } else {
-      tag.classList.add(amount > 0 ? 'hp-modifier-tag-positive' : 'hp-modifier-tag-negative');
-    }
-    tag.setAttribute('aria-label', t('hpModifierRemoveAriaTemplate', {
-      modifier: t(type === 'temporary' ? 'hpTemporaryAriaTemplate' : 'hpMaximumModifierAriaTemplate', { amount: text })
-    }));
-    item.appendChild(tag);
-    return item;
-  }
-
-  function renderHitPointModifierTags(container, hitPointState, type) {
-    container.replaceChildren();
-    if (type === 'maximum') {
-      container.classList.remove('has-maximum-modifiers');
-      container.parentElement.classList.remove('has-maximum-modifiers');
-    }
-    if (!hitPointState) return;
-    if (type === 'temporary' && hitPointState.temporary !== null) {
-      container.appendChild(createHitPointModifierTag('temporary', hitPointState.temporary, null));
-    }
-    if (type === 'maximum') {
-      container.classList.toggle('has-maximum-modifiers', hitPointState.maximumModifiers.length > 0);
-      container.parentElement.classList.toggle('has-maximum-modifiers', hitPointState.maximumModifiers.length > 0);
-      hitPointState.maximumModifiers.forEach(function (modifier, index) {
-        container.appendChild(createHitPointModifierTag('maximum', modifier, index));
-      });
-    }
-  }
-
-  function createHitPointAction(label, action, amount, ariaLabel, className) {
-    const button = createElement('button', 'btn ' + className + ' hp-rotor-action', label);
-    button.type = 'button';
-    button.dataset.action = action;
-    if (amount !== null) button.dataset.amount = String(amount);
-    button.setAttribute('aria-label', ariaLabel);
-    return button;
-  }
-
-  function renderHitPointOperationButtons(maximum, canAdjustCurrent) {
-    const container = document.getElementById('hitPointOperationGrid');
-    const amounts = hitPoints.adjustmentAmounts(maximum);
-    container.replaceChildren();
-    container.style.setProperty('--hp-adjustment-columns', String(Math.max(1, amounts.length)));
-    amounts.forEach(function (amount) {
-      const decrease = createHitPointAction(
-        '−' + amount,
-        'decrease-hit-points',
-        amount,
-        t('hpDecreaseAmountAriaTemplate', { amount: amount }),
-        'btn-outline-light'
-      );
-      const increase = createHitPointAction(
-        '+' + amount,
-        'increase-hit-points',
-        amount,
-        t('hpIncreaseAmountAriaTemplate', { amount: amount }),
-        'btn-outline-success'
-      );
-      decrease.disabled = !canAdjustCurrent;
-      increase.disabled = !canAdjustCurrent;
-      container.append(decrease, increase);
-    });
-  }
-
-  function renderHitPointQuickActions(canAdjustCurrent, canClearModifiers) {
-    const container = document.getElementById('hitPointQuickActions');
-    container.replaceChildren();
-    const zero = createHitPointAction('0', 'set-hit-points-zero', null, t('hpDecreaseZeroAria'), 'btn-outline-danger');
-    const maximumButton = createHitPointAction('↑', 'reset-hit-points', null, t('hpResetAria'), 'btn-primary');
-    maximumButton.classList.add('hp-quick-action-symbol');
-    maximumButton.title = t('hpSetMaximum');
-    const clearModifiersButton = createHitPointAction(
-      '×',
-      'clear-hit-point-modifiers',
-      null,
-      t('hpClearModifiersAria'),
-      'btn-outline-warning'
-    );
-    clearModifiersButton.classList.add('hp-quick-action-symbol');
-    clearModifiersButton.title = t('hpClearModifiers');
-    zero.disabled = !canAdjustCurrent;
-    maximumButton.disabled = !canAdjustCurrent;
-    clearModifiersButton.disabled = !canClearModifiers;
-    container.append(zero, maximumButton, clearModifiersButton);
-  }
-
-  function renderHitPoints() {
-    const hitPointState = getHitPointState();
-    const baseMaximum = hitPointState ? calculateHitPointBaseMaximum(hitPointState) : null;
-    const maximum = hitPointState ? calculateHitPointMaximum(hitPointState) : null;
-    const section = document.getElementById('hitPointsSection');
-    const ready = Boolean(hitPointState && maximum !== null);
-    section.classList.toggle('d-none', !ready);
-    const current = hitPointState ? hitPointState.current : null;
-    if (hitPointState && maximum !== null && current === null) {
-      hitPoints.reset(hitPointState, maximum);
-      saveHitPointStates();
-    }
-    const effectiveCurrent = hitPointState ? hitPointState.current : null;
-    const currentCounter = document.getElementById('hitPointsCurrent');
-    const maximumCounter = document.getElementById('hitPointsMaximum');
-    const maximumText = maximum === null ? '—' : String(maximum);
-    const baseMaximumText = baseMaximum === null ? '—' : String(baseMaximum);
-    currentCounter.textContent = maximum === null || effectiveCurrent === null ? '—' : String(effectiveCurrent);
-    maximumCounter.textContent = maximumText;
-    currentCounter.setAttribute('aria-label', maximum === null || effectiveCurrent === null
-      ? t('hpUnavailableAria')
-      : t('hpCurrentAriaTemplate', { current: effectiveCurrent, maximum: maximumText }));
-    maximumCounter.setAttribute('aria-label', baseMaximum === null
-      ? t('hpUnavailableAria')
-      : t('hpMaximumAriaTemplate', { amount: maximumText, base: baseMaximumText }));
-    const currentBand = maximum !== null && effectiveCurrent !== null
-      ? resourceState({ current: effectiveCurrent, max: maximum }).countBand
-      : null;
-    ['green', 'yellow', 'orange', 'red', 'zero'].forEach(function (band) {
-      currentCounter.classList.toggle('resource-status-' + band, currentBand === band);
-    });
-    currentCounter.classList.toggle('hp-over-maximum', maximum !== null && effectiveCurrent !== null && effectiveCurrent > maximum);
-    const status = document.getElementById('hitPointsStatus');
-    setText(status, maximum !== null && effectiveCurrent !== null && effectiveCurrent > maximum
-      ? t('hpOverMaximum')
-      : '');
-    renderHitPointModifierTags(document.getElementById('temporaryHitPointTags'), hitPointState, 'temporary');
-    renderHitPointModifierTags(document.getElementById('maximumHitPointTags'), hitPointState, 'maximum');
-
-    const hasCharacter = Boolean(state.character);
-    const canAdjustCurrent = hasCharacter && ready;
-    renderHitPointOperationButtons(maximum, canAdjustCurrent);
-    const hasHitPointModifiers = Boolean(hitPointState &&
-      (hitPointState.temporary !== null || hitPointState.maximumModifiers.length > 0));
-    renderHitPointQuickActions(canAdjustCurrent, hasCharacter && hasHitPointModifiers);
-    const temporaryButton = document.querySelector('[data-action="open-temporary-hit-points"]');
-    const maximumButton = document.querySelector('[data-action="open-maximum-hit-point-modifier"]');
-    temporaryButton.disabled = !hasCharacter;
-    maximumButton.disabled = !hasCharacter || hitPointState.maximumModifiers.length >= hitPoints.maximumModifiersLimit;
-    document.querySelectorAll('[data-hp-offset]').forEach(function (input) {
-      input.disabled = !hitPointState;
-    });
-    document.getElementById('hitPointsPerLevelOffset').value = hitPointState ? String(hitPointState.perLevelOffset) : '0';
-    document.getElementById('hitPointsConstantOffset').value = hitPointState ? String(hitPointState.constantOffset) : '0';
-  }
-
-  function openHitPointModifierEditor(type, index) {
-    if (!state.character) return;
-    const hitPointState = getHitPointState();
-    const isTemporary = type === 'temporary';
-    if (!isTemporary && type !== 'maximum') throw new Error('Unsupported hit point modifier type.');
-    const storedModifier = isTemporary
-      ? hitPointState.temporary
-      : index === null ? null : hitPointState.maximumModifiers[index];
-    if (!isTemporary && index !== null && storedModifier === undefined) return;
-    const modifier = typeof storedModifier === 'object' && storedModifier !== null
-      ? storedModifier.amount
-      : storedModifier;
-    state.hitPointsEditor = { type: type, index: isTemporary ? null : index };
-
-    const titleKey = isTemporary
-      ? 'hpModifierAddTemporaryTitle'
-      : modifier ? 'hpModifierEditMaximumTitle' : 'hpModifierAddMaximumTitle';
-    const amountInput = document.getElementById('hitPointsModifierAmount');
-    setText(document.getElementById('hitPointsModifierTitle'), t(titleKey));
-    setText(document.getElementById('hitPointsModifierAmountLabel'),
-      t(isTemporary ? 'hpModifierTemporaryAmountLabel' : 'hpModifierMaximumAmountLabel'));
-    if (isTemporary) amountInput.min = '1';
-    else amountInput.removeAttribute('min');
-    amountInput.removeAttribute('max');
-    amountInput.value = isTemporary ? '' : modifier !== null && modifier !== undefined ? String(modifier) : '';
-    setText(document.getElementById('hitPointsModifierError'), '');
-    state.hitPointsModifierModal.show();
-  }
-
-  function requestHitPointModifierRemoval(type, index) {
-    const hitPointState = getHitPointState();
-    if (!hitPointState) return;
-    if (type === 'temporary' && hitPointState.temporary === null) return;
-    if (type === 'maximum' && (!Number.isInteger(index) ||
-      index < 0 || index >= hitPointState.maximumModifiers.length)) return;
-    if (type !== 'temporary' && type !== 'maximum') throw new Error('Unsupported hit point modifier type.');
-
-    state.pendingHitPointRemoval = { type: type, index: type === 'maximum' ? index : null };
-    const message = type === 'temporary' ? 'hpRemoveTemporaryConfirm' : 'hpRemoveMaximumConfirm';
-    setText(document.getElementById('hitPointsRemoveConfirmMessage'), t(message));
-    state.hitPointsRemoveConfirmModal.show();
-  }
-
-  function confirmHitPointModifierRemoval() {
-    const pending = state.pendingHitPointRemoval;
-    state.pendingHitPointRemoval = null;
-    if (!pending) return;
-    const hitPointState = getHitPointState();
-    if (!hitPointState) return;
-    const removed = pending.type === 'temporary'
-      ? hitPoints.removeTemporary(hitPointState)
-      : hitPoints.removeMaximumModifier(hitPointState, pending.index);
-    if (!removed) return;
-    saveHitPointStates();
-    renderHitPoints();
-    state.hitPointsRemoveConfirmModal.hide();
-  }
-
-  function saveHitPointOffset(input) {
-    const hitPointState = getHitPointState();
-    if (!hitPointState) return;
-    const perLevelInput = document.getElementById('hitPointsPerLevelOffset');
-    const constantInput = document.getElementById('hitPointsConstantOffset');
-    const perLevelOffset = Number(perLevelInput.value);
-    const constantOffset = Number(constantInput.value);
-    const validValues = perLevelInput.value !== '' && constantInput.value !== '' &&
-      Number.isSafeInteger(perLevelOffset) && Number.isSafeInteger(constantOffset) &&
-      perLevelInput.checkValidity() && constantInput.checkValidity();
-    if (!validValues || !hitPoints.setOffsets(hitPointState, perLevelOffset, constantOffset)) {
-      input.value = String(input.dataset.hpOffset === 'per-level'
-        ? hitPointState.perLevelOffset
-        : hitPointState.constantOffset);
-      setText(document.getElementById('hitPointsStatus'), t('hpOffsetError'));
-      return;
-    }
-    saveHitPointStates();
-    renderHitPoints();
-  }
-
-  function handleHitPointAction(actionElement) {
-    const hitPointState = getHitPointState();
-    if (!hitPointState) return;
-    const action = actionElement.dataset.action;
-    let changed = false;
-    if (action === 'reset-hit-points') {
-      const maximum = calculateHitPointMaximum(hitPointState);
-      changed = maximum !== null && hitPoints.reset(hitPointState, maximum);
-    } else if (action === 'decrease-hit-points') {
-      changed = hitPoints.decrease(hitPointState, Number.parseInt(actionElement.dataset.amount, 10));
-    } else if (action === 'increase-hit-points') {
-      const maximum = calculateHitPointMaximum(hitPointState);
-      changed = maximum !== null && hitPoints.increase(hitPointState, Number.parseInt(actionElement.dataset.amount, 10), maximum);
-    } else if (action === 'set-hit-points-zero') {
-      changed = hitPoints.reset(hitPointState, 0);
-    } else if (action === 'clear-hit-point-modifiers') {
-      changed = hitPoints.clearModifiers(hitPointState);
-      if (!changed) {
-        setText(document.getElementById('hitPointsStatus'), t('hpClearModifiersError'));
-        return;
-      }
-    } else if (action === 'open-temporary-hit-points') {
-      openHitPointModifierEditor('temporary', null);
-      return;
-    } else if (action === 'open-maximum-hit-point-modifier') {
-      openHitPointModifierEditor('maximum', null);
-      return;
-    } else if (action === 'edit-hit-point-modifier') {
-      openHitPointModifierEditor(actionElement.dataset.type,
-        actionElement.dataset.index === undefined ? null : Number.parseInt(actionElement.dataset.index, 10));
-      return;
-    } else if (action === 'remove-hit-point-modifier') {
-      requestHitPointModifierRemoval(
-        actionElement.dataset.type,
-        actionElement.dataset.index === undefined ? null : Number.parseInt(actionElement.dataset.index, 10)
-      );
-      return;
-    }
-    if (!changed) return;
-    saveHitPointStates();
-    renderHitPoints();
-  }
-
   function refreshResourceGroups(groupTypes) {
     const list = document.getElementById('skillList');
     const grouped = groupResourcesForDisplay(sortResourcesForDisplay(currentResources()));
@@ -2167,7 +1566,7 @@
 
   function render() {
     updateCharacters();
-    renderHitPoints();
+    hitPointsView.render();
     renderResources();
     renderManagementResources();
   }
@@ -3476,11 +2875,11 @@
     const selected = state.selectedResource;
     const selectedResource = selected === null ? null : currentResources()[selected];
 
-    if (action === 'confirm-hit-point-removal') confirmHitPointModifierRemoval();
+    if (action === 'confirm-hit-point-removal') hitPointsView.confirmRemoval();
     else if (action === 'reset-hit-points' || action === 'decrease-hit-points' || action === 'increase-hit-points' ||
       action === 'set-hit-points-zero' || action === 'clear-hit-point-modifiers' || action === 'open-temporary-hit-points' ||
       action === 'open-maximum-hit-point-modifier' || action === 'edit-hit-point-modifier' ||
-      action === 'remove-hit-point-modifier') handleHitPointAction(actionElement);
+      action === 'remove-hit-point-modifier') hitPointsView.handleAction(actionElement);
     else if (action === 'open-management') openManagement();
     else if (action === 'show-resource-details') showResourceDetails(index, actionElement.dataset.detailType);
     else if (action === 'accumulate-hit-die') accumulateHitDie(actionElement.dataset.die);
@@ -3583,7 +2982,7 @@
       state.selectedResource = Number.parseInt(event.target.value, 10);
       syncManagementResourceControls();
     } else if (event.target.matches('[data-hp-offset]')) {
-      saveHitPointOffset(event.target);
+      hitPointsView.saveOffset(event.target);
     } else if (event.target.id === 'resourceSource') {
       updateSourceHelp();
     } else if (event.target.matches('[data-class-preset]')) {
@@ -3613,35 +3012,7 @@
   app.addEventListener('submit', function (event) {
     if (event.target.id === 'hitPointsModifierForm') {
       event.preventDefault();
-      const editor = state.hitPointsEditor;
-      if (!editor) throw new Error('Hit point modifier form submitted without editor state.');
-      const hitPointState = getHitPointState();
-      const amountInput = document.getElementById('hitPointsModifierAmount');
-      const error = document.getElementById('hitPointsModifierError');
-      const amount = Number(amountInput.value);
-      if (!event.target.checkValidity() || !Number.isSafeInteger(amount)) {
-        setText(error, t('hpModifierAmountError'));
-        amountInput.focus();
-        return;
-      }
-      let result;
-      if (editor.type === 'temporary') {
-        result = hitPoints.setTemporary(hitPointState, amount)
-          ? { ok: true, reason: '' }
-          : { ok: false, reason: 'invalid' };
-      } else if (editor.type === 'maximum') {
-        result = hitPoints.upsertMaximumModifier(hitPointState, amount, editor.index);
-      } else {
-        throw new Error('Unsupported hit point modifier type.');
-      }
-      if (!result.ok) {
-        const errorKey = result.reason === 'limit-reached' ? 'hpModifierLimitReached' : 'hpModifierAmountError';
-        setText(error, t(errorKey));
-        return;
-      }
-      saveHitPointStates();
-      renderHitPoints();
-      state.hitPointsModifierModal.hide();
+      hitPointsView.submitModifierForm(event.target);
     } else if (event.target.id === 'resourceForm') {
       event.preventDefault();
       const resource = readResourceForm();
