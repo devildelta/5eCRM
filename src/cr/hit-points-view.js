@@ -7,6 +7,7 @@
     }
     const state = dependencies.state;
     const hitPoints = dependencies.hitPoints;
+    const resourceIcons = dependencies.resourceIcons;
     const t = dependencies.t;
     const setText = dependencies.setText;
     const createElement = dependencies.createElement;
@@ -14,8 +15,10 @@
     const currentResources = dependencies.currentResources;
     const classBuilderMetadataFromResources = dependencies.classBuilderMetadataFromResources;
     const saveHitPointStates = dependencies.saveHitPointStates;
+    let isCollapsed = false;
 
-    if (!state || !hitPoints || typeof t !== 'function' || typeof setText !== 'function' ||
+    if (!state || !hitPoints || !resourceIcons || typeof resourceIcons.create !== 'function' ||
+      typeof t !== 'function' || typeof setText !== 'function' ||
       typeof createElement !== 'function' || typeof resourceState !== 'function' ||
       typeof currentResources !== 'function' || typeof classBuilderMetadataFromResources !== 'function' ||
       typeof saveHitPointStates !== 'function') {
@@ -126,9 +129,10 @@
       const container = document.getElementById('hitPointQuickActions');
       container.replaceChildren();
       const zero = createAction('0', 'set-hit-points-zero', null, t('hpDecreaseZeroAria'), 'btn-outline-danger');
-      const maximumButton = createAction('↑', 'reset-hit-points', null, t('hpResetAria'), 'btn-primary');
+      const maximumButton = createAction('', 'reset-hit-points', null, t('hpResetAria'), 'btn-primary');
       maximumButton.classList.add('hp-quick-action-symbol');
       maximumButton.title = t('hpSetMaximum');
+      maximumButton.appendChild(resourceIcons.create('resource-reset'));
       const clearModifiersButton = createAction(
         '×',
         'clear-hit-point-modifiers',
@@ -144,6 +148,22 @@
       container.append(zero, maximumButton, clearModifiersButton);
     }
 
+    function renderCollapseState() {
+      const card = document.querySelector('#hitPointsSection .hp-card');
+      const button = document.getElementById('hitPointsCollapseToggle');
+      card.classList.toggle('is-collapsed', isCollapsed);
+      const label = t(isCollapsed ? 'hpExpand' : 'hpCollapse');
+      button.replaceChildren(resourceIcons.create(isCollapsed ? 'hp-expand' : 'hp-collapse'));
+      button.title = label;
+      button.setAttribute('aria-label', label);
+      button.setAttribute('aria-expanded', String(!isCollapsed));
+    }
+
+    function toggleCollapsed() {
+      isCollapsed = !isCollapsed;
+      renderCollapseState();
+    }
+
     function render() {
       const hitPointState = getState();
       const baseMaximum = hitPointState ? calculateBaseMaximum(hitPointState) : null;
@@ -151,6 +171,7 @@
       const section = document.getElementById('hitPointsSection');
       const ready = Boolean(hitPointState && maximum !== null);
       section.classList.toggle('d-none', !ready);
+      renderCollapseState();
       const current = hitPointState ? hitPointState.current : null;
       if (hitPointState && maximum !== null && current === null) {
         hitPoints.reset(hitPointState, maximum);
@@ -280,6 +301,10 @@
     }
 
     function handleAction(actionElement) {
+      if (actionElement.dataset.action === 'toggle-hit-points-collapse') {
+        toggleCollapsed();
+        return;
+      }
       const hitPointState = getState();
       if (!hitPointState) return;
       const action = actionElement.dataset.action;

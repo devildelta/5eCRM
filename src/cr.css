@@ -871,6 +871,42 @@ header {
   width: 100%;
 }
 
+.hp-card-header {
+  align-items: center;
+}
+
+.hp-collapse-toggle {
+  flex: 0 0 auto;
+  padding: 0.25rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  line-height: 1;
+}
+
+.hp-collapse-toggle:hover:not(:disabled) {
+  transform: none;
+  color: #b9d7ff;
+}
+
+.hp-collapse-toggle svg {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.hp-card.is-collapsed .hp-card-body > :not(.hp-input-group) {
+  display: none;
+}
+
+.hp-card.is-collapsed .hp-current-group .hp-tags {
+  visibility: hidden;
+}
+
+.hp-card.is-collapsed .hp-input-group .hp-maximum-modifier-box {
+  display: none !important;
+}
+
 .hp-input-group {
   display: grid;
   width: fit-content;
@@ -909,12 +945,13 @@ header {
 
 .hp-current-group {
   grid-column: 1;
+  justify-content: flex-start;
 }
 
 .hp-maximum-group {
   grid-column: 3;
   grid-row: 1;
-  padding-inline: 0.2rem;
+  justify-content: flex-end;
 }
 
 .hp-maximum-modifier-box {
@@ -1013,6 +1050,11 @@ header {
 .hp-quick-actions .hp-quick-action-symbol {
   font-size: 1.25rem;
   font-weight: 600;
+}
+
+.hp-quick-actions .hp-quick-action-symbol svg {
+  width: 1.2rem;
+  height: 1.2rem;
 }
 
 .hp-tags {
@@ -1136,7 +1178,6 @@ header {
 
   .hp-maximum-group {
     gap: 0.02rem;
-    padding-inline: 0.02rem;
   }
 
   .hp-maximum-tags {

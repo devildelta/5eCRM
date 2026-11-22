@@ -5,6 +5,7 @@ const test = require('node:test');
 const flexibleCasting = require('./flexible-casting.js');
 const resourcePools = require('./resource-pools.js');
 const classResourceCatalog = require('./class-resource-data.js');
+const resourceIcons = require('./icons.js');
 
 function sorceryPoints(current, max) {
   return {
@@ -61,6 +62,14 @@ test('class resource catalog exports its shared rule data without duplicating co
   assert.ok(classResourceCatalog.classResourceData.some(function (entry) {
     return entry.classKey === 'sorcerer' && entry.key === 'sorcery-points';
   }));
+});
+
+test('CR resource icons expose reusable names and reject unknown icons', () => {
+  assert.deepEqual(resourceIcons.names, ['resource-reset', 'resource-use', 'hp-collapse', 'hp-expand']);
+  assert.ok(Object.isFrozen(resourceIcons.names));
+  assert.throws(function () {
+    resourceIcons.create('missing-icon');
+  }, /Unsupported CR icon/);
 });
 
 test('creation costs follow the 2014 Flexible Casting table', () => {
@@ -204,6 +213,8 @@ test('both CR locales contain hit point rotor and configuration labels', () => {
     const localePath = path.join(__dirname, 'locales', locale + '.json');
     const messages = JSON.parse(fs.readFileSync(localePath, 'utf8'));
     assert.ok(messages.hpHeading);
+    assert.ok(messages.hpCollapse);
+    assert.ok(messages.hpExpand);
     assert.ok(messages.hpModifierLimitReached);
     assert.ok(messages.hpModifierMaximumAmountLabel);
     assert.ok(messages.hpActionsAria);
@@ -229,6 +240,7 @@ test('CR page places the HP rotor below character info and keeps HP offset setti
   const resourcePosition = html.indexOf('id="skillList"');
   const hitPointsViewPosition = html.indexOf('src/cr/hit-points-view.js');
   const classResourceDataPosition = html.indexOf('src/cr/class-resource-data.js');
+  const iconsPosition = html.indexOf('src/cr/icons.js');
   const controllerPosition = html.indexOf('src/cr/page-controller.js');
   const configSectionPosition = html.indexOf('data-section-panel="configuration"');
   const classRowsPosition = html.indexOf('id="classRows"');
@@ -241,7 +253,10 @@ test('CR page places the HP rotor below character info and keeps HP offset setti
   assert.ok(characterInfoPosition < hpSectionPosition && hpSectionPosition < resourcePosition);
   assert.ok(hitPointsViewPosition >= 0 && hitPointsViewPosition < controllerPosition);
   assert.ok(classResourceDataPosition >= 0 && classResourceDataPosition < controllerPosition);
+  assert.ok(iconsPosition >= 0 && iconsPosition < controllerPosition);
   assert.match(hpCardMarkup, /class="hp-section mb-4 d-none"/);
+  assert.match(hpCardMarkup, /id="hitPointsCollapseToggle" class="btn hp-collapse-toggle" type="button" data-action="toggle-hit-points-collapse"[^>]*aria-controls="hitPointsCardBody"[^>]*aria-expanded="true"/);
+  assert.match(hpCardMarkup, /id="hitPointsCardBody" class="card-body hp-card-body"/);
   assert.ok(hpOperationsPosition < hpQuickActionsPosition && hpQuickActionsPosition < hpModifierActionsPosition);
   assert.ok(configSectionPosition < classRowsPosition);
   assert.match(html, /id="hitPointOperationGrid" class="hp-operation-grid/);
@@ -260,6 +275,7 @@ test('CR page places the HP rotor below character info and keeps HP offset setti
   assert.match(html, /id="hitPointsRemoveConfirmModal"/);
   assert.match(html, /src\/cr\/hit-points\.js\?v=/);
   assert.match(html, /src\/cr\/hit-points-view\.js\?v=/);
+  assert.match(html, /src\/cr\/icons\.js\?v=/);
 });
 
 test('narrow character-sheet controls retain hit-die sizing and wrap the HP rotor accessibly', () => {
@@ -278,15 +294,27 @@ test('narrow character-sheet controls retain hit-die sizing and wrap the HP roto
   assert.match(css, /\.hp-maximum-modifier-box\s*\{[^}]*grid-column: 1 \/ -1;[^}]*grid-row: 2;[^}]*justify-content: flex-end;/);
   assert.match(css, /\.hp-maximum-modifier-box:not\(\.has-maximum-modifiers\)\s*\{\s*display: none;/);
   assert.match(css, /\.hp-maximum-tags\s*\{[^}]*flex-wrap: nowrap;[^}]*justify-content: flex-end;/);
+  assert.match(css, /\.hp-value-group\s*\{[^}]*padding: 0\.25rem 0\.45rem;/);
+  assert.doesNotMatch(css, /\.hp-maximum-group\s*\{[^}]*padding-inline:/);
+  assert.match(css, /\.hp-current-group\s*\{[^}]*justify-content: flex-start;/);
+  assert.match(css, /\.hp-maximum-group\s*\{[^}]*justify-content: flex-end;/);
   assert.match(css, /\.hp-maximum-tags \.hp-modifier-tag\s*\{[^}]*font-size: 0\.68em;/);
   assert.match(css, /\.hp-modifier-tag\s*\{[^}]*padding: 0\.08em 0\.3em;[^}]*border-radius: 0\.35rem;/);
+  assert.match(css, /\.hp-card\.is-collapsed \.hp-card-body > :not\(\.hp-input-group\)\s*\{\s*display: none;/);
+  assert.match(css, /\.hp-card\.is-collapsed \.hp-current-group \.hp-tags\s*\{\s*visibility: hidden;/);
+  assert.match(css, /\.hp-card\.is-collapsed \.hp-input-group \.hp-maximum-modifier-box\s*\{\s*display: none !important;/);
   assert.match(hitPointsView, /container\.classList\.toggle\('has-maximum-modifiers', hitPointState\.maximumModifiers\.length > 0\)/);
   assert.match(hitPointsView, /container\.parentElement\.classList\.toggle\('has-maximum-modifiers', hitPointState\.maximumModifiers\.length > 0\)/);
-  assert.match(hitPointsView, /createAction\('↑', 'reset-hit-points'[\s\S]*maximumButton\.title = t\('hpSetMaximum'\)/);
+  assert.match(hitPointsView, /createAction\('', 'reset-hit-points'[\s\S]*maximumButton\.title = t\('hpSetMaximum'\)[\s\S]*resourceIcons\.create\('resource-reset'\)/);
   assert.match(hitPointsView, /createAction\([\s\S]*'×',\s*'clear-hit-point-modifiers'[\s\S]*clearModifiersButton\.title = t\('hpClearModifiers'\)/);
   assert.match(css, /\.hp-quick-actions \.hp-quick-action-symbol\s*\{\s*font-size: 1\.25rem;\s*font-weight: 600;/);
+  assert.match(css, /\.hp-quick-actions \.hp-quick-action-symbol svg\s*\{\s*width: 1\.2rem;\s*height: 1\.2rem;/);
   assert.match(hitPointsView, /function renderQuickActions\([\s\S]*'clear-hit-point-modifiers'[\s\S]*container\.append\(zero, maximumButton, clearModifiersButton\)/);
   assert.match(hitPointsView, /hitPoints\.clearModifiers\(hitPointState\)/);
+  assert.match(hitPointsView, /function toggleCollapsed\(\)[\s\S]*isCollapsed = !isCollapsed;[\s\S]*renderCollapseState\(\)/);
+  assert.match(hitPointsView, /button\.replaceChildren\(resourceIcons\.create\(isCollapsed \? 'hp-expand' : 'hp-collapse'\)\)/);
+  assert.match(controller, /'open-maximum-hit-point-modifier' \|\| action === 'toggle-hit-points-collapse'/);
+  assert.match(css, /\.hp-collapse-toggle\s*\{[^}]*border: 0;[^}]*background: transparent;/);
   assert.match(controller, /action === 'set-hit-points-zero' \|\| action === 'clear-hit-point-modifiers' \|\| action === 'open-temporary-hit-points'/);
   assert.match(hitPointsView, /amounts\.forEach\(function \(amount\)[\s\S]*container\.append\(decrease, increase\)/);
 });

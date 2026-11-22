@@ -5,7 +5,7 @@
   <title data-i18n="pageTitle"></title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link href="src/cr.css?v=20261121-4" rel="stylesheet" />
+  <link href="src/cr.css?v=20261122-5" rel="stylesheet" />
 </head>
 <body>
   <main class="container py-4" id="crApp">
@@ -24,10 +24,11 @@
 
     <section id="hitPointsSection" aria-labelledby="hitPointsHeading" class="hp-section mb-4 d-none">
       <article class="card hp-card">
-        <div class="card-header">
+        <div class="card-header hp-card-header">
           <h2 id="hitPointsHeading" class="h5 mb-0" data-i18n="hpHeading"></h2>
+          <button id="hitPointsCollapseToggle" class="btn hp-collapse-toggle" type="button" data-action="toggle-hit-points-collapse" aria-controls="hitPointsCardBody" aria-expanded="true" data-i18n-aria-label="hpCollapse"></button>
         </div>
-        <div class="card-body">
+        <div id="hitPointsCardBody" class="card-body hp-card-body">
           <div class="input-group hp-input-group" role="group" data-i18n-aria-label="hpDisplayAria">
             <div class="input-group-text hp-value-group hp-current-group">
               <output id="hitPointsCurrent" class="hp-counter" aria-live="polite"></output>
@@ -329,8 +330,9 @@
   <script src="src/cr/flexible-casting.js?v=20261114-2"></script>
   <script src="src/cr/resource-pools.js?v=20261114-1"></script>
   <script src="src/cr/hit-points.js?v=20261121-1"></script>
-  <script src="src/cr/hit-points-view.js?v=20261121-1"></script>
+  <script src="src/cr/hit-points-view.js?v=20261122-2"></script>
   <script src="src/cr/class-resource-data.js?v=20261121-1"></script>
-  <script src="src/cr/page-controller.js?v=20261121-3"></script>
+  <script src="src/cr/icons.js?v=20261122-2"></script>
+  <script src="src/cr/page-controller.js?v=20261122-2"></script>
 </body>
 </html>

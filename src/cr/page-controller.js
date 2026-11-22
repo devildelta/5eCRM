@@ -184,6 +184,8 @@
   if (!flexibleCastingRules) throw new Error('Flexible Casting rules are unavailable.');
   const resourcePools = app.resourcePools;
   if (!resourcePools) throw new Error('Resource pools are unavailable.');
+  const resourceIcons = app.resourceIcons;
+  if (!resourceIcons) throw new Error('CR icons are unavailable.');
   const hitPointsViewModule = app.hitPointsView;
   if (!hitPointsViewModule) throw new Error('Hit point view is unavailable.');
   const modalElement = document.getElementById('managementModal');
@@ -201,6 +203,7 @@
   const hitPointsView = hitPointsViewModule.create({
     state: state,
     hitPoints: hitPoints,
+    resourceIcons: resourceIcons,
     t: t,
     setText: setText,
     createElement: createElement,
@@ -737,18 +740,6 @@
     return row;
   }
 
-  function createCompactResourceIcon(pathData) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 16 16');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('focusable', 'false');
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('fill', 'currentColor');
-    path.setAttribute('d', pathData);
-    svg.appendChild(path);
-    return svg;
-  }
-
   function createCompactResourceControl(resource, index, controlType, labelText, resetLabel, useLabel, countLabel) {
     const control = document.createElement('div');
     control.className = 'resource-compact-control ' + controlType;
@@ -779,7 +770,7 @@
     resetButton.setAttribute('aria-label', resetLabel);
     resetButton.title = resetLabel;
     resetButton.disabled = !state.character;
-    resetButton.appendChild(createCompactResourceIcon('M8 3a5 5 0 1 1-4.546 2.914.5.5 0 0 0-.908-.418A6 6 0 1 0 8 2z M8 4.5V1.5a.5.5 0 0 0-.854-.354L4.146 4.146A.5.5 0 0 0 4.5 5h3a.5.5 0 0 0 .5-.5'));
+    resetButton.appendChild(resourceIcons.create('resource-reset'));
 
     const count = document.createElement('button');
     count.className = 'btn resource-compact-count';
@@ -810,7 +801,7 @@
     useButton.setAttribute('aria-label', useLabel);
     useButton.title = useLabel;
     useButton.disabled = !state.character || Number(resource.current) <= 0;
-    useButton.appendChild(createCompactResourceIcon('M2 8a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11A.5.5 0 0 1 2 8'));
+    useButton.appendChild(resourceIcons.create('resource-use'));
 
     control.append(label, resetButton, count, useButton);
     control.appendChild(createResourceRestMeta(resource, index));
@@ -2878,7 +2869,7 @@
     if (action === 'confirm-hit-point-removal') hitPointsView.confirmRemoval();
     else if (action === 'reset-hit-points' || action === 'decrease-hit-points' || action === 'increase-hit-points' ||
       action === 'set-hit-points-zero' || action === 'clear-hit-point-modifiers' || action === 'open-temporary-hit-points' ||
-      action === 'open-maximum-hit-point-modifier' || action === 'edit-hit-point-modifier' ||
+      action === 'open-maximum-hit-point-modifier' || action === 'toggle-hit-points-collapse' || action === 'edit-hit-point-modifier' ||
       action === 'remove-hit-point-modifier') hitPointsView.handleAction(actionElement);
     else if (action === 'open-management') openManagement();
     else if (action === 'show-resource-details') showResourceDetails(index, actionElement.dataset.detailType);

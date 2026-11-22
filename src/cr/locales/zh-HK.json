@@ -291,6 +291,8 @@
   "classPactSlotName": "契約魔法（{level} 環）",
   "classArcanumName": "神秘奧秘（{level} 環）",
   "hpHeading": "生命值",
+  "hpCollapse": "收起",
+  "hpExpand": "展開",
   "hpDisplayAria": "目前生命值及生命值上限",
   "hpActionsAria": "生命值操作",
   "hpQuickActionsAria": "生命值快速操作",
