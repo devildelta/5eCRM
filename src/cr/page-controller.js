@@ -876,7 +876,7 @@
     return displayResourceName(resource).replace(/^[^-]+ - /, '');
   }
 
-  function createClassResourceControl(resource, index, compactNameOverride) {
+  function createResourceControl(resource, index, compactNameOverride) {
     if (resourcePools.isAccumulativeResource(resource)) {
       const row = createResourceRow(resource, index);
       row.style.gridColumn = '1 / -1';
@@ -987,7 +987,7 @@
   }
 
   function createMagicItemResourceControl(resource, index) {
-    return createClassResourceControl(resource, index, displayResourceName(resource));
+    return createResourceControl(resource, index, displayResourceName(resource));
   }
 
   function createGroupedResourceCard(label, items, groupType) {
@@ -1006,7 +1006,8 @@
     const isDicePoolGroup = groupType.indexOf('dice-pool:') === 0;
     const isClassResourceGroup = groupType.indexOf('class-resources:') === 0;
     const isMagicItemGroup = groupType === 'magic-items';
-    source.textContent = (isDicePoolGroup || isClassResourceGroup || isMagicItemGroup) && resourceSources.length
+    const isOtherGroup = groupType === 'other';
+    source.textContent = (isDicePoolGroup || isClassResourceGroup || isMagicItemGroup || isOtherGroup) && resourceSources.length
       ? resourceSources.map(function (value) { return sourceLabel(value); }).join(' / ')
       : sourceLabel('角色職業');
     const title = document.createElement('div');
@@ -1017,7 +1018,7 @@
     const isSpellSlotGroup = groupType === 'spell-1-5' || groupType === 'spell-6-9';
     const isHitDiceGroup = groupType === 'hit-dice';
     const isPactGroup = groupType === 'pact';
-    const isCompactGroup = isSpellSlotGroup || isHitDiceGroup || isDicePoolGroup || isClassResourceGroup || isMagicItemGroup || isPactGroup;
+    const isCompactGroup = isSpellSlotGroup || isHitDiceGroup || isDicePoolGroup || isClassResourceGroup || isMagicItemGroup || isPactGroup || isOtherGroup;
     if (isCompactGroup) {
       body.classList.add('resource-compact-grid');
       if (items.length === 1) body.classList.add('single-compact-resource');
@@ -1032,7 +1033,7 @@
           const labelLength = Array.from(label).length;
           body.classList.add(labelLength <= 18 ? 'dice-pool-grid-short' : 'dice-pool-grid-long');
         }
-      } else if (isClassResourceGroup || isMagicItemGroup) {
+      } else if (isClassResourceGroup || isMagicItemGroup || isOtherGroup) {
         body.classList.add('class-resource-grid', 'class-resource-grid-horizontal');
       } else if (isPactGroup) body.classList.add('pact-magic-grid');
     }
@@ -1046,7 +1047,9 @@
             : isMagicItemGroup
               ? createMagicItemResourceControl(item.resource, item.index)
             : isClassResourceGroup
-                ? createClassResourceControl(item.resource, item.index)
+                ? createResourceControl(item.resource, item.index)
+            : isOtherGroup
+              ? createResourceControl(item.resource, item.index, displayResourceName(item.resource))
             : isPactGroup
             ? createPactMagicControl(item.resource, item.index)
             : createResourceRow(item.resource, item.index);
@@ -1116,7 +1119,7 @@
       grid.className = 'resource-compact-grid class-resource-grid class-resource-grid-horizontal';
       if (group.classItems.length === 1) grid.classList.add('single-compact-resource');
       group.classItems.forEach(function (item) {
-        grid.appendChild(createClassResourceControl(item.resource, item.index));
+        grid.appendChild(createResourceControl(item.resource, item.index));
       });
       cluster.append(clusterTitle, grid);
       body.appendChild(cluster);
@@ -1261,7 +1264,7 @@
 
   function createResourceGroupElement(group) {
     if (group.type === 'warlock') return createWarlockResourceCard(group);
-    if (group.items.length === 1 && group.type !== 'spell-1-5' && group.type !== 'spell-6-9' && group.type !== 'hit-dice' && group.type.indexOf('dice-pool:') !== 0 && group.type.indexOf('class-resources:') !== 0 && group.type !== 'magic-items' && group.type !== 'pact') {
+    if (group.items.length === 1 && group.type !== 'spell-1-5' && group.type !== 'spell-6-9' && group.type !== 'hit-dice' && group.type.indexOf('dice-pool:') !== 0 && group.type.indexOf('class-resources:') !== 0 && group.type !== 'magic-items' && group.type !== 'pact' && group.type !== 'other') {
       const item = group.items[0];
       return createResourceCard(item.resource, item.index);
     }
@@ -1413,7 +1416,9 @@
           values.die = dicePoolDieLabel(resource);
         } else if (row.classList.contains('class-resource-control')) {
           templateKey = 'classResourceControlRemainingTemplate';
-          values.name = classResourceCompactName(resource);
+          values.name = isClassFeatureResource(resource)
+            ? classResourceCompactName(resource)
+            : displayResourceName(resource);
         } else {
           templateKey = 'hitDieRemainingAriaTemplate';
           const hitDie = hitDieOf(resource);

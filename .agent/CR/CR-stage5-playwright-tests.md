@@ -238,6 +238,29 @@
 - 自動化序列中的個別 Bootstrap hide transition 曾超出等待時間而未回報 `hidden.bs.modal`；刪除資料與不自動選取結果有驗證，modal 實際關閉及鍵盤流程依使用者已完成的人工驗收。
 - 資源複製控制項目前未呈現於管理 UI（舊控制項留在註解區）；不將其列為目前使用者可操作的回歸項目。實際手機、桌面鍵盤/輔助科技及遊戲流程由使用者完成人工驗收。
 
+## CR CSS 重構參考矩陣
+
+CSS 視覺重構前先以 `class-resource-data.js` 的 13 個職業、119 個資源定義選取代表案例。定義涵蓋 `uses`、`dice`、`free-cast`、`points`、`hit-points`、`accumulative` 六種資源池；每個 profile 用於覆蓋獨特渲染模板，而非重複測試相同 class。
+
+| Profile | 覆蓋的渲染分支 |
+|---|---|
+| Wizard 20 Divination | 1–5 / 6–9 環法術位、free-cast Signature Spells、子職業資源 |
+| Warlock 10 / 12 / 17 Genie | 單一契約法術位 flat layout、6 環神秘奧秘、7–9 環轉輪 grid，以及 Genie 職業資源群組 |
+| Fighter 18 Battle Master | Superiority Dice d12 群組、短休回復標籤及多項職業資源 |
+| Rogue 17 Phantom / Soulknife | 累積 Soul Trinkets、dice-pool 群組及一般子職業資源 |
+| Sorcerer 20 Clockwork Soul | Sorcery Points、Flexible Casting、1–9 環法術位及子職業資源 |
+| Druid 2 Dreams | 非 Superiority Dice 的 subclass dice-pool、Wild Shape 及法術位 |
+| Paladin 15 Devotion | hit-points Lay on Hands、Channel Divinity、法術位及子職業詳情 |
+| 手動資源 fixture | 五段狀態色、超上限警示、display-only、accumulative、魔法物品及其他來源；「其他資源」須共用精簡控制器，純展示無按鈕、累積資源保留增減操作 |
+
+靜態 UI 參考包括 HP 展開 / 收起、角色建立、管理四個分頁、生命骰累積器、資源新增 / 修改 / 刪除確認、TCE、匯入 / 匯出 / 語言、HP 修改 / 移除確認、資源詳情及次數修改 modal。窄版已於 320 CSS px 檢視以上主要畫面；Warlock 10 / 12 / 17 及 class-resource profile 另於 384、600、1280 CSS px 檢查。
+
+變更前量測：320、384、600、1280 CSS px 均沒有頁面水平溢出；HP 數值至各自左右值框邊緣的內距在四個 viewport 均為 8.1875 CSS px。Warlock 12 flat 與 Warlock 17 rotor 在 320 px 及 384 px 均已保存視覺參考；384 px 時 Warlock 卡寬 372.8125 px，覆蓋 23rem resource-card container query。
+
+CDP CSS rule-usage 在 profile / HP 矩陣記錄 326 條 matched rules，管理 UI 矩陣記錄 257 條；各次記錄中 `used:false` 為零。這不能單獨證明每個逗號分隔 selector 分支都有使用，亦不能取代 DOM / `classList` 對照；移除規則仍須確認對應渲染路徑不存在，並用上述同一矩陣做變更後回歸。
+
+renderer 不變條件：`createGroupedResourceCard` 為 class-resource、magic-item 及其他資源群組使用 `class-resource-grid-horizontal`；舊的 `class-resource-grid:not(.class-resource-grid-horizontal)` 直排分支因此不可由現有 renderer 產生。若日後 renderer 改成可輸出直排 class-resource grid，須先補回相應樣式及矩陣案例。Warlock 窄版規則則以 pact / arcanum 子控制項共用 selector，保留 flat、pact-magic 及 rotor 模板的覆蓋。
+
 ## Stage 5 記錄欄
 
 | 日期 / 版本 | 案例 ID | 結果 | 瀏覽器 / viewport | 備註 |

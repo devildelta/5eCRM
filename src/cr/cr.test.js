@@ -278,6 +278,18 @@ test('CR page places the HP rotor below character info and keeps HP offset setti
   assert.match(html, /src\/cr\/icons\.js\?v=/);
 });
 
+test('other resources use the shared compact control while accumulative rows span the grid', () => {
+  const cssPath = path.resolve(__dirname, '..', 'cr.css');
+  const css = fs.readFileSync(cssPath, 'utf8');
+  const controller = fs.readFileSync(path.join(__dirname, 'page-controller.js'), 'utf8');
+
+  assert.match(controller, /function createMagicItemResourceControl\(resource, index\)\s*\{\s*return createResourceControl\(resource, index, displayResourceName\(resource\)\);/);
+  assert.match(controller, /const isOtherGroup = groupType === 'other';[\s\S]*const isCompactGroup = [^\n]*isOtherGroup;/);
+  assert.match(controller, /: isOtherGroup\s*\?\s*createResourceControl\(item\.resource, item\.index, displayResourceName\(item\.resource\)\)/);
+  assert.match(controller, /function createResourceControl\([\s\S]*?if \(resourcePools\.isAccumulativeResource\(resource\)\) \{\s*const row = createResourceRow\(resource, index\)/);
+  assert.match(css, /\.class-resource-grid-horizontal > \.resource-row\s*\{\s*flex: 1 1 100%;/);
+});
+
 test('narrow character-sheet controls retain hit-die sizing and wrap the HP rotor accessibly', () => {
   const cssPath = path.resolve(__dirname, '..', 'cr.css');
   const css = fs.readFileSync(cssPath, 'utf8');

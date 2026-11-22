@@ -424,17 +424,16 @@ header {
   justify-content: space-between;
 }
 
-.single-compact-resource.class-resource-grid:not(.class-resource-grid-horizontal) {
-  grid-template-columns: minmax(var(--class-resource-control-min-width), var(--class-resource-control-max-width));
-  justify-content: start;
-}
-
 .class-resource-grid-horizontal {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: center;
   gap: 0.5rem;
+}
+
+.class-resource-grid-horizontal > .resource-row {
+  flex: 1 1 100%;
 }
 
 .class-resource-grid-horizontal .class-resource-control {
@@ -621,10 +620,8 @@ header {
     justify-self: center;
   }
 
-  .single-compact-resource.pact-magic-grid .pact-slot-control,
-  .single-compact-resource.pact-magic-grid .mystic-arcanum-control,
-  .single-compact-resource.warlock-pact-flat-grid .pact-slot-control,
-  .single-compact-resource.warlock-pact-flat-grid .mystic-arcanum-control {
+  .single-compact-resource .pact-slot-control,
+  .single-compact-resource .mystic-arcanum-control {
     display: grid;
     grid-template-columns: minmax(0, 1fr) repeat(3, var(--resource-button-size));
     grid-template-rows: auto auto;
@@ -633,10 +630,8 @@ header {
     justify-self: center;
   }
 
-  .single-compact-resource.pact-magic-grid .pact-slot-control > .resource-compact-label,
-  .single-compact-resource.pact-magic-grid .mystic-arcanum-control > .resource-compact-label,
-  .single-compact-resource.warlock-pact-flat-grid .pact-slot-control > .resource-compact-label,
-  .single-compact-resource.warlock-pact-flat-grid .mystic-arcanum-control > .resource-compact-label {
+  .single-compact-resource .pact-slot-control > .resource-compact-label,
+  .single-compact-resource .mystic-arcanum-control > .resource-compact-label {
     grid-column: 1;
     grid-row: 1;
     justify-self: stretch;
@@ -647,34 +642,26 @@ header {
     text-align: left;
   }
 
-  .single-compact-resource.pact-magic-grid .pact-slot-control > [data-action="reset-resource"],
-  .single-compact-resource.pact-magic-grid .mystic-arcanum-control > [data-action="reset-resource"],
-  .single-compact-resource.warlock-pact-flat-grid .pact-slot-control > [data-action="reset-resource"],
-  .single-compact-resource.warlock-pact-flat-grid .mystic-arcanum-control > [data-action="reset-resource"] {
+  .single-compact-resource .pact-slot-control > [data-action="reset-resource"],
+  .single-compact-resource .mystic-arcanum-control > [data-action="reset-resource"] {
     grid-column: 2;
     grid-row: 1 / 3;
   }
 
-  .single-compact-resource.pact-magic-grid .pact-slot-control > .resource-compact-count,
-  .single-compact-resource.pact-magic-grid .mystic-arcanum-control > .resource-compact-count,
-  .single-compact-resource.warlock-pact-flat-grid .pact-slot-control > .resource-compact-count,
-  .single-compact-resource.warlock-pact-flat-grid .mystic-arcanum-control > .resource-compact-count {
+  .single-compact-resource .pact-slot-control > .resource-compact-count,
+  .single-compact-resource .mystic-arcanum-control > .resource-compact-count {
     grid-column: 3;
     grid-row: 1 / 3;
   }
 
-  .single-compact-resource.pact-magic-grid .pact-slot-control > [data-action="use-resource"],
-  .single-compact-resource.pact-magic-grid .mystic-arcanum-control > [data-action="use-resource"],
-  .single-compact-resource.warlock-pact-flat-grid .pact-slot-control > [data-action="use-resource"],
-  .single-compact-resource.warlock-pact-flat-grid .mystic-arcanum-control > [data-action="use-resource"] {
+  .single-compact-resource .pact-slot-control > [data-action="use-resource"],
+  .single-compact-resource .mystic-arcanum-control > [data-action="use-resource"] {
     grid-column: 4;
     grid-row: 1 / 3;
   }
 
-  .single-compact-resource.pact-magic-grid .pact-slot-control > .resource-rest-meta,
-  .single-compact-resource.pact-magic-grid .mystic-arcanum-control > .resource-rest-meta,
-  .single-compact-resource.warlock-pact-flat-grid .pact-slot-control > .resource-rest-meta,
-  .single-compact-resource.warlock-pact-flat-grid .mystic-arcanum-control > .resource-rest-meta {
+  .single-compact-resource .pact-slot-control > .resource-rest-meta,
+  .single-compact-resource .mystic-arcanum-control > .resource-rest-meta {
     grid-column: 1;
     grid-row: 2;
     width: 100%;
@@ -682,37 +669,6 @@ header {
     flex-wrap: wrap;
     justify-self: stretch;
     justify-content: flex-start;
-  }
-
-  .single-compact-resource:not(.class-resource-grid-horizontal) .class-resource-control {
-    grid-template-columns: minmax(0, 1fr) repeat(3, var(--resource-button-size));
-    justify-content: stretch;
-  }
-
-  .single-compact-resource.class-resource-grid:not(.class-resource-grid-horizontal) .class-resource-control {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .single-compact-resource:not(.class-resource-grid-horizontal) .class-resource-info {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    min-width: 0;
-    gap: 0.15rem;
-  }
-
-  .single-compact-resource.class-resource-grid:not(.class-resource-grid-horizontal) .class-resource-info {
-    align-items: center;
-    width: 100%;
-  }
-
-  .single-compact-resource:not(.class-resource-grid-horizontal) .class-resource-info .resource-compact-label {
-    justify-content: flex-start;
-    min-height: 0;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    text-align: left;
   }
 
   .single-compact-resource .resource-compact-label,
@@ -1637,15 +1593,6 @@ input {
     white-space: normal;
   }
 
-  .class-resource-grid:not(.class-resource-grid-horizontal) {
-    grid-template-columns: repeat(var(--class-resource-columns, 1), minmax(0, 1fr));
-  }
-
-  .class-resource-grid:not(.class-resource-grid-horizontal) .class-resource-control {
-    width: 100%;
-    max-width: var(--class-resource-control-max-width);
-  }
-
   .class-resource-grid-horizontal:not(.single-compact-resource) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--class-resource-horizontal-min-width)), 1fr));
@@ -1702,10 +1649,6 @@ input {
     justify-self: stretch;
   }
 
-  .class-resource-grid:not(.class-resource-grid-horizontal) .class-resource-control {
-    display: flex;
-  }
-
   .class-resource-grid-horizontal .class-resource-info {
     grid-column: 1 / -1;
   }
@@ -1717,29 +1660,6 @@ input {
     max-width: var(--resource-button-size);
   }
 
-  .class-resource-grid:not(.class-resource-grid-horizontal) .class-resource-info {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-width: 0;
-    gap: 0.15rem;
-  }
-
-  .class-resource-grid:not(.class-resource-grid-horizontal) .class-resource-info .resource-compact-label {
-    justify-content: center;
-    min-height: 0;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    text-align: center;
-  }
-
-  .class-resource-grid:not(.class-resource-grid-horizontal) .class-resource-info .resource-rest-badge {
-    align-self: center;
-  }
-
-  .warlock-pact-rotor-grid .resource-compact-label .resource-warning {
-    font-size: 0.75rem;
-  }
 }
 
 @container resource-card (min-width: 23rem) {
@@ -1818,10 +1738,8 @@ input {
     --resource-button-size: clamp(1.75rem, 12.5vw, 2.5rem);
   }
 
-  .single-compact-resource.pact-magic-grid .pact-slot-control,
-  .single-compact-resource.pact-magic-grid .mystic-arcanum-control,
-  .single-compact-resource.warlock-pact-flat-grid .pact-slot-control,
-  .single-compact-resource.warlock-pact-flat-grid .mystic-arcanum-control {
+  .single-compact-resource .pact-slot-control,
+  .single-compact-resource .mystic-arcanum-control {
     --resource-button-size: clamp(1.5rem, 9vw, 2rem);
     display: grid;
     grid-template-columns: minmax(0, 1fr) repeat(3, var(--resource-button-size));
@@ -1833,10 +1751,8 @@ input {
 
   .single-compact-resource.hit-dice-grid .hit-die-control > .resource-compact-label,
   .single-compact-resource.superiority-dice-grid .dice-pool-control > .resource-compact-label,
-  .single-compact-resource.pact-magic-grid .pact-slot-control > .resource-compact-label,
-  .single-compact-resource.pact-magic-grid .mystic-arcanum-control > .resource-compact-label,
-  .single-compact-resource.warlock-pact-flat-grid .pact-slot-control > .resource-compact-label,
-  .single-compact-resource.warlock-pact-flat-grid .mystic-arcanum-control > .resource-compact-label {
+  .single-compact-resource .pact-slot-control > .resource-compact-label,
+  .single-compact-resource .mystic-arcanum-control > .resource-compact-label {
     grid-column: 1;
     grid-row: 1;
     justify-self: stretch;
@@ -1849,40 +1765,32 @@ input {
 
   .single-compact-resource.hit-dice-grid .hit-die-control > [data-action="reset-resource"],
   .single-compact-resource.superiority-dice-grid .dice-pool-control > [data-action="reset-resource"],
-  .single-compact-resource.pact-magic-grid .pact-slot-control > [data-action="reset-resource"],
-  .single-compact-resource.pact-magic-grid .mystic-arcanum-control > [data-action="reset-resource"],
-  .single-compact-resource.warlock-pact-flat-grid .pact-slot-control > [data-action="reset-resource"],
-  .single-compact-resource.warlock-pact-flat-grid .mystic-arcanum-control > [data-action="reset-resource"] {
+  .single-compact-resource .pact-slot-control > [data-action="reset-resource"],
+  .single-compact-resource .mystic-arcanum-control > [data-action="reset-resource"] {
     grid-column: 2;
     grid-row: 1 / 3;
   }
 
   .single-compact-resource.hit-dice-grid .hit-die-control > .resource-compact-count,
   .single-compact-resource.superiority-dice-grid .dice-pool-control > .resource-compact-count,
-  .single-compact-resource.pact-magic-grid .pact-slot-control > .resource-compact-count,
-  .single-compact-resource.pact-magic-grid .mystic-arcanum-control > .resource-compact-count,
-  .single-compact-resource.warlock-pact-flat-grid .pact-slot-control > .resource-compact-count,
-  .single-compact-resource.warlock-pact-flat-grid .mystic-arcanum-control > .resource-compact-count {
+  .single-compact-resource .pact-slot-control > .resource-compact-count,
+  .single-compact-resource .mystic-arcanum-control > .resource-compact-count {
     grid-column: 3;
     grid-row: 1 / 3;
   }
 
   .single-compact-resource.hit-dice-grid .hit-die-control > [data-action="use-resource"],
   .single-compact-resource.superiority-dice-grid .dice-pool-control > [data-action="use-resource"],
-  .single-compact-resource.pact-magic-grid .pact-slot-control > [data-action="use-resource"],
-  .single-compact-resource.pact-magic-grid .mystic-arcanum-control > [data-action="use-resource"],
-  .single-compact-resource.warlock-pact-flat-grid .pact-slot-control > [data-action="use-resource"],
-  .single-compact-resource.warlock-pact-flat-grid .mystic-arcanum-control > [data-action="use-resource"] {
+  .single-compact-resource .pact-slot-control > [data-action="use-resource"],
+  .single-compact-resource .mystic-arcanum-control > [data-action="use-resource"] {
     grid-column: 4;
     grid-row: 1 / 3;
   }
 
   .single-compact-resource.hit-dice-grid .hit-die-control > .resource-rest-meta,
   .single-compact-resource.superiority-dice-grid .dice-pool-control > .resource-rest-meta,
-  .single-compact-resource.pact-magic-grid .pact-slot-control > .resource-rest-meta,
-  .single-compact-resource.pact-magic-grid .mystic-arcanum-control > .resource-rest-meta,
-  .single-compact-resource.warlock-pact-flat-grid .pact-slot-control > .resource-rest-meta,
-  .single-compact-resource.warlock-pact-flat-grid .mystic-arcanum-control > .resource-rest-meta {
+  .single-compact-resource .pact-slot-control > .resource-rest-meta,
+  .single-compact-resource .mystic-arcanum-control > .resource-rest-meta {
     grid-column: 1;
     grid-row: 2;
     width: 100%;
