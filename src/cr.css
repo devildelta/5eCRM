@@ -8,6 +8,8 @@
   --class-resource-control-max-width: 7rem;
   --class-resource-horizontal-min-width: 8rem;
   --class-resource-horizontal-max-width: 10em;
+  --resource-over-max-border: 2px solid #a64f52;
+  --resource-over-max-shadow: 0 0 0 1px rgba(166, 79, 82, 0.18);
 }
 
 html {
@@ -133,19 +135,11 @@ header {
 .resource-row.resource-status-zero,
 .resource-compact-control.resource-status-zero { background-color: #1a1a1a; }
 
-.card.resource-over-max {
-  border: 2px solid #a64f52;
-  box-shadow: 0 0 0 1px rgba(166, 79, 82, 0.18);
-}
-
-.resource-row.resource-over-max {
-  border: 2px solid #a64f52;
-  box-shadow: 0 0 0 1px rgba(166, 79, 82, 0.18);
-}
-
+.card.resource-over-max,
+.resource-row.resource-over-max,
 .resource-compact-control.resource-over-max {
-  border: 2px solid #a64f52;
-  box-shadow: 0 0 0 1px rgba(166, 79, 82, 0.18);
+  border: var(--resource-over-max-border);
+  box-shadow: var(--resource-over-max-shadow);
 }
 
 .resource-row {
@@ -457,16 +451,13 @@ header {
 }
 
 .class-resource-grid-horizontal .class-resource-info {
-  grid-column: 1 / -1;
-  justify-self: stretch;
-}
-
-.class-resource-grid-horizontal .class-resource-info {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   min-width: 0;
   gap: 0.15rem;
+  grid-column: 1 / -1;
+  justify-self: stretch;
 }
 
 .class-resource-grid-horizontal .class-resource-info .resource-compact-label {
@@ -1263,10 +1254,6 @@ header {
   color: #fff;
 }
 
-.role-create {
-  max-width: 36rem;
-}
-
 .form-control,
 .form-select,
 textarea,
@@ -1509,12 +1496,6 @@ input {
   margin-bottom: 1rem;
 }
 
-#copyAlert {
-  color: #82e0aa;
-  font-size: 0.9rem;
-  margin-top: 0.5rem;
-}
-
 @media (max-width: 48em) {
   #crApp {
     padding-top: 1rem;
@@ -1646,25 +1627,6 @@ input {
   .modal-body {
     padding-left: 0.55rem;
     padding-right: 0.55rem;
-  }
-
-  .resource-management-actions {
-    display: grid;
-    gap: 0.5rem;
-  }
-
-  .resource-management-add-actions,
-  .resource-management-edit-actions {
-    display: grid;
-    gap: 0.5rem;
-  }
-
-  .resource-management-add-actions {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .resource-management-edit-actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .resource-management-actions .btn {
