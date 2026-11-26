@@ -2872,7 +2872,7 @@
     const selectedResource = selected === null ? null : currentResources()[selected];
 
     if (action === 'confirm-hit-point-removal') hitPointsView.confirmRemoval();
-    else if (action === 'reset-hit-points' || action === 'decrease-hit-points' || action === 'increase-hit-points' ||
+    else if (action === 'reset-hit-points' || action === 'adjust-hit-points' || action === 'toggle-hit-point-adjustment-sign' ||
       action === 'set-hit-points-zero' || action === 'clear-hit-point-modifiers' || action === 'open-temporary-hit-points' ||
       action === 'open-maximum-hit-point-modifier' || action === 'toggle-hit-points-collapse' || action === 'edit-hit-point-modifier' ||
       action === 'remove-hit-point-modifier') hitPointsView.handleAction(actionElement);

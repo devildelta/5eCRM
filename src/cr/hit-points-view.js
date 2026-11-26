@@ -16,6 +16,7 @@
     const classBuilderMetadataFromResources = dependencies.classBuilderMetadataFromResources;
     const saveHitPointStates = dependencies.saveHitPointStates;
     let isCollapsed = false;
+    let isIncreaseMode = true;
 
     if (!state || !hitPoints || !resourceIcons || typeof resourceIcons.create !== 'function' ||
       typeof t !== 'function' || typeof setText !== 'function' ||
@@ -103,25 +104,16 @@
       const container = document.getElementById('hitPointOperationGrid');
       const amounts = hitPoints.adjustmentAmounts(maximum);
       container.replaceChildren();
-      container.style.setProperty('--hp-adjustment-columns', String(Math.max(1, amounts.length)));
       amounts.forEach(function (amount) {
-        const decrease = createAction(
-          '−' + amount,
-          'decrease-hit-points',
+        const adjustment = createAction(
+          String(amount),
+          'adjust-hit-points',
           amount,
-          t('hpDecreaseAmountAriaTemplate', { amount: amount }),
-          'btn-outline-light'
+          t(isIncreaseMode ? 'hpIncreaseAmountAriaTemplate' : 'hpDecreaseAmountAriaTemplate', { amount: amount }),
+          isIncreaseMode ? 'btn-outline-success' : 'btn-outline-danger'
         );
-        const increase = createAction(
-          '+' + amount,
-          'increase-hit-points',
-          amount,
-          t('hpIncreaseAmountAriaTemplate', { amount: amount }),
-          'btn-outline-success'
-        );
-        decrease.disabled = !canAdjustCurrent;
-        increase.disabled = !canAdjustCurrent;
-        container.append(decrease, increase);
+        adjustment.disabled = !canAdjustCurrent;
+        container.appendChild(adjustment);
       });
     }
 
@@ -142,10 +134,46 @@
       );
       clearModifiersButton.classList.add('hp-quick-action-symbol');
       clearModifiersButton.title = t('hpClearModifiers');
+      const nextMode = isIncreaseMode ? 'hpAdjustmentModeDecrease' : 'hpAdjustmentModeIncrease';
+      const mode = isIncreaseMode ? 'hpAdjustmentModeIncrease' : 'hpAdjustmentModeDecrease';
+      const signToggle = createAction(
+        isIncreaseMode ? '+' : '−',
+        'toggle-hit-point-adjustment-sign',
+        null,
+        t('hpAdjustmentModeToggleAriaTemplate', { mode: t(mode), nextMode: t(nextMode) }),
+        isIncreaseMode ? 'btn-success' : 'btn-danger'
+      );
+      signToggle.classList.add('hp-quick-action-symbol');
+      signToggle.title = signToggle.getAttribute('aria-label');
+      signToggle.setAttribute('aria-pressed', String(isIncreaseMode));
+
       zero.disabled = !canAdjustCurrent;
       maximumButton.disabled = !canAdjustCurrent;
       clearModifiersButton.disabled = !canClearModifiers;
-      container.append(zero, maximumButton, clearModifiersButton);
+      signToggle.disabled = !canAdjustCurrent;
+      container.append(zero, maximumButton, clearModifiersButton, signToggle);
+    }
+
+    function renderModifierActions(hasCharacter, canAddMaximumModifier) {
+      const container = document.getElementById('hpModifierActions');
+      container.replaceChildren();
+      const temporaryButton = createAction(
+        t('hpAddTemporary'),
+        'open-temporary-hit-points',
+        null,
+        t('hpAddTemporary'),
+        'btn-outline-warning'
+      );
+      const maximumButton = createAction(
+        t('hpAddMaximumModifier'),
+        'open-maximum-hit-point-modifier',
+        null,
+        t('hpAddMaximumModifier'),
+        'btn-outline-info'
+      );
+      temporaryButton.disabled = !hasCharacter;
+      maximumButton.disabled = !canAddMaximumModifier;
+      container.append(temporaryButton, maximumButton);
     }
 
     function renderCollapseState() {
@@ -210,10 +238,8 @@
       const hasHitPointModifiers = Boolean(hitPointState &&
         (hitPointState.temporary !== null || hitPointState.maximumModifiers.length > 0));
       renderQuickActions(canAdjustCurrent, hasCharacter && hasHitPointModifiers);
-      const temporaryButton = document.querySelector('[data-action="open-temporary-hit-points"]');
-      const maximumButton = document.querySelector('[data-action="open-maximum-hit-point-modifier"]');
-      temporaryButton.disabled = !hasCharacter;
-      maximumButton.disabled = !hasCharacter || hitPointState.maximumModifiers.length >= hitPoints.maximumModifiersLimit;
+      renderModifierActions(hasCharacter, hasCharacter &&
+        hitPointState.maximumModifiers.length < hitPoints.maximumModifiersLimit);
       document.querySelectorAll('[data-hp-offset]').forEach(function (input) {
         input.disabled = !hitPointState;
       });
@@ -305,18 +331,26 @@
         toggleCollapsed();
         return;
       }
+      if (actionElement.dataset.action === 'toggle-hit-point-adjustment-sign') {
+        isIncreaseMode = !isIncreaseMode;
+        render();
+        return;
+      }
       const hitPointState = getState();
       if (!hitPointState) return;
       const action = actionElement.dataset.action;
       let changed = false;
-      if (action === 'reset-hit-points') {
+      if (action === 'adjust-hit-points') {
+        const amount = Number.parseInt(actionElement.dataset.amount, 10);
+        if (isIncreaseMode) {
+          const maximum = calculateMaximum(hitPointState);
+          changed = maximum !== null && hitPoints.increase(hitPointState, amount, maximum);
+        } else {
+          changed = hitPoints.decrease(hitPointState, amount);
+        }
+      } else if (action === 'reset-hit-points') {
         const maximum = calculateMaximum(hitPointState);
         changed = maximum !== null && hitPoints.reset(hitPointState, maximum);
-      } else if (action === 'decrease-hit-points') {
-        changed = hitPoints.decrease(hitPointState, Number.parseInt(actionElement.dataset.amount, 10));
-      } else if (action === 'increase-hit-points') {
-        const maximum = calculateMaximum(hitPointState);
-        changed = maximum !== null && hitPoints.increase(hitPointState, Number.parseInt(actionElement.dataset.amount, 10), maximum);
       } else if (action === 'set-hit-points-zero') {
         changed = hitPoints.reset(hitPointState, 0);
       } else if (action === 'clear-hit-point-modifiers') {
