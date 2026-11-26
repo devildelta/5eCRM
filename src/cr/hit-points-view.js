@@ -74,17 +74,22 @@
 
     function renderModifierTags(container, hitPointState, type) {
       container.replaceChildren();
-      if (type === 'maximum') {
-        container.classList.remove('has-maximum-modifiers');
-        container.parentElement.classList.remove('has-maximum-modifiers');
+      if (type === 'temporary') {
+        container.parentElement.classList.toggle(
+          'has-temporary-modifiers',
+          Boolean(hitPointState && hitPointState.temporary !== null)
+        );
+      } else if (type === 'maximum') {
+        container.parentElement.classList.toggle(
+          'has-maximum-modifiers',
+          Boolean(hitPointState && hitPointState.maximumModifiers.length > 0)
+        );
       }
       if (!hitPointState) return;
       if (type === 'temporary' && hitPointState.temporary !== null) {
         container.appendChild(createModifierTag('temporary', hitPointState.temporary, null));
       }
       if (type === 'maximum') {
-        container.classList.toggle('has-maximum-modifiers', hitPointState.maximumModifiers.length > 0);
-        container.parentElement.classList.toggle('has-maximum-modifiers', hitPointState.maximumModifiers.length > 0);
         hitPointState.maximumModifiers.forEach(function (modifier, index) {
           container.appendChild(createModifierTag('maximum', modifier, index));
         });

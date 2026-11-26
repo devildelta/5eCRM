@@ -1303,9 +1303,6 @@
       select.appendChild(option);
     });
     select.value = state.character;
-    setText(document.getElementById('currentLabel'), t('characterCurrentTemplate', {
-      name: state.character || t('characterUnselectedPlaceholder')
-    }));
     setText(document.getElementById('managementCharacterLabel'), state.character ? t('characterCurrentTemplate', { name: state.character }) : t('managementNoCharacter'));
     document.querySelectorAll('[data-action="copy-character"], [data-action="delete-character"]').forEach(function (button) {
       button.disabled = !state.character;
