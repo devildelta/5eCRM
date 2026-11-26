@@ -120,7 +120,7 @@
     function renderQuickActions(canAdjustCurrent, canClearModifiers) {
       const container = document.getElementById('hitPointQuickActions');
       container.replaceChildren();
-      const zero = createAction('0', 'set-hit-points-zero', null, t('hpDecreaseZeroAria'), 'btn-outline-danger');
+      const zero = createAction('0', 'set-hit-points-zero', null, t('hpDecreaseZeroAria'), 'btn-danger');
       const maximumButton = createAction('', 'reset-hit-points', null, t('hpResetAria'), 'btn-primary');
       maximumButton.classList.add('hp-quick-action-symbol');
       maximumButton.title = t('hpSetMaximum');
@@ -130,7 +130,7 @@
         'clear-hit-point-modifiers',
         null,
         t('hpClearModifiersAria'),
-        'btn-outline-warning'
+        'btn-warning'
       );
       clearModifiersButton.classList.add('hp-quick-action-symbol');
       clearModifiersButton.title = t('hpClearModifiers');
@@ -282,10 +282,15 @@
       if (type === 'temporary' && hitPointState.temporary === null) return;
       if (type === 'maximum' && (!Number.isInteger(index) ||
         index < 0 || index >= hitPointState.maximumModifiers.length)) return;
-      if (type !== 'temporary' && type !== 'maximum') throw new Error('Unsupported hit point modifier type.');
+      if (type === 'all' && hitPointState.temporary === null && hitPointState.maximumModifiers.length === 0) return;
+      if (type !== 'temporary' && type !== 'maximum' && type !== 'all') {
+        throw new Error('Unsupported hit point modifier type.');
+      }
 
       state.pendingHitPointRemoval = { type: type, index: type === 'maximum' ? index : null };
-      const message = type === 'temporary' ? 'hpRemoveTemporaryConfirm' : 'hpRemoveMaximumConfirm';
+      const message = type === 'temporary'
+        ? 'hpRemoveTemporaryConfirm'
+        : type === 'maximum' ? 'hpRemoveMaximumConfirm' : 'hpClearModifiersConfirm';
       setText(document.getElementById('hitPointsRemoveConfirmMessage'), t(message));
       state.hitPointsRemoveConfirmModal.show();
     }
@@ -296,10 +301,17 @@
       if (!pending) return;
       const hitPointState = getState();
       if (!hitPointState) return;
-      const removed = pending.type === 'temporary'
-        ? hitPoints.removeTemporary(hitPointState)
-        : hitPoints.removeMaximumModifier(hitPointState, pending.index);
-      if (!removed) return;
+      let removed;
+      if (pending.type === 'temporary') removed = hitPoints.removeTemporary(hitPointState);
+      else if (pending.type === 'maximum') removed = hitPoints.removeMaximumModifier(hitPointState, pending.index);
+      else if (pending.type === 'all') removed = hitPoints.clearModifiers(hitPointState);
+      else throw new Error('Unsupported hit point removal type.');
+      if (!removed) {
+        if (pending.type === 'all') {
+          setText(document.getElementById('hitPointsStatus'), t('hpClearModifiersError'));
+        }
+        return;
+      }
       saveHitPointStates();
       render();
       state.hitPointsRemoveConfirmModal.hide();
@@ -354,11 +366,8 @@
       } else if (action === 'set-hit-points-zero') {
         changed = hitPoints.reset(hitPointState, 0);
       } else if (action === 'clear-hit-point-modifiers') {
-        changed = hitPoints.clearModifiers(hitPointState);
-        if (!changed) {
-          setText(document.getElementById('hitPointsStatus'), t('hpClearModifiersError'));
-          return;
-        }
+        requestModifierRemoval('all', null);
+        return;
       } else if (action === 'open-temporary-hit-points') {
         openModifierEditor('temporary', null);
         return;

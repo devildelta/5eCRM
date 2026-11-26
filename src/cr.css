@@ -856,7 +856,7 @@ header {
 
 .hp-input-group {
   display: grid;
-  width: fit-content;
+  width: clamp(12.8rem, calc(50rem - 100vw), 100%);
   max-width: 100%;
   margin-inline: auto;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -864,7 +864,7 @@ header {
   min-width: 0;
   align-items: stretch;
   row-gap: 0.2rem;
-  font-size: clamp(1.75rem, 6cqi, 2.25rem);
+  font-size: clamp(1.75rem, 6vw, 2.25rem);
   line-height: 1.15;
 }
 
@@ -899,6 +899,7 @@ header {
   grid-column: 3;
   grid-row: 1;
   justify-content: flex-end;
+  gap: clamp(0.02rem, calc(4.5vw - 0.88rem), 0.2rem);
 }
 
 .hp-maximum-modifier-box {
@@ -1026,7 +1027,7 @@ header {
 
 .hp-value-tags {
   display: inline-flex;
-  flex: 0 1 auto;
+  flex: 1 1 0;
   max-width: 100%;
   flex-wrap: nowrap;
   overflow-x: auto;
@@ -1036,15 +1037,15 @@ header {
 
 .hp-maximum-tags {
   flex-wrap: nowrap;
-  gap: 0.1rem;
+  gap: clamp(0.02rem, calc(2vw - 0.38rem), 0.1rem);
   justify-content: flex-end;
   max-width: 100%;
 }
 
 .hp-maximum-tags .hp-modifier-tag {
-  height: 1.40244em;
-  padding-inline: 0.16em;
-  font-size: 0.82em;
+  height: clamp(1.40244em, 2rem, 1.65em);
+  padding-inline: 0.12em;
+  font-size: clamp(0.68em, calc(0.21rem + 4.9vw), 0.82em);
   border-radius: 0.35rem;
 }
 
@@ -1124,31 +1125,6 @@ header {
     padding-right: 0.1rem;
     padding-left: 0.1rem;
   }
-}
-
-@container (max-width: 24rem) {
-  .hp-input-group {
-    width: 100%;
-  }
-
-  .hp-value-tags {
-    flex: 1 1 0;
-  }
-
-  .hp-maximum-group {
-    gap: 0.02rem;
-  }
-
-  .hp-maximum-tags {
-    gap: 0.02rem;
-  }
-
-  .hp-maximum-tags .hp-modifier-tag {
-    height: 1.65em;
-    padding-inline: 0.12em;
-    font-size: 0.68em;
-  }
-
 }
 
 @container (max-width: 28rem) {

@@ -227,6 +227,7 @@ test('both CR locales contain hit point rotor and configuration labels', () => {
     assert.ok(messages.hpSetMaximum);
     assert.ok(messages.hpClearModifiers);
     assert.ok(messages.hpClearModifiersAria);
+    assert.ok(messages.hpClearModifiersConfirm);
     assert.ok(messages.hpClearModifiersError);
     assert.ok(messages.hpAddTemporary);
     assert.ok(messages.hpMaximumModifierAriaTemplate);
@@ -303,11 +304,20 @@ test('narrow character-sheet controls retain hit-die sizing and wrap the HP roto
   const hitPointsView = fs.readFileSync(hitPointsViewPath, 'utf8');
 
   assert.match(css, /\.single-compact-resource\.hit-dice-grid \.hit-die-control\s*\{\s*--resource-button-size: clamp\(1\.75rem, 12\.5vw, 2\.5rem\);/);
+  assert.match(css, /\.hp-input-group\s*\{[^}]*width: clamp\(12\.8rem, calc\(50rem - 100vw\), 100%\);[^}]*font-size: clamp\(1\.75rem, 6vw, 2\.25rem\);/);
+  assert.match(css, /\.hp-value-tags\s*\{[^}]*flex: 1 1 0;/);
+  assert.match(css, /\.hp-maximum-group\s*\{[^}]*gap: clamp\(0\.02rem, calc\(4\.5vw - 0\.88rem\), 0\.2rem\);/);
+  assert.match(css, /\.hp-maximum-tags\s*\{[^}]*gap: clamp\(0\.02rem, calc\(2vw - 0\.38rem\), 0\.1rem\);/);
+  assert.match(css, /\.hp-maximum-tags \.hp-modifier-tag\s*\{[^}]*height: clamp\(1\.40244em, 2rem, 1\.65em\);[^}]*padding-inline: 0\.12em;[^}]*font-size: clamp\(0\.68em, calc\(0\.21rem \+ 4\.9vw\), 0\.82em\);/);
   assert.match(css, /\.hp-operation-grid\s*\{[^}]*grid-template-columns: repeat\(auto-fit, minmax\(2\.75rem, 1fr\)\);[^}]*max-width: 21rem;[^}]*margin-inline: auto;/);
   assert.match(css, /#hitPointOperationGrid > \.hp-rotor-action\s*\{\s*min-height: 2\.75rem;\s*padding: 0\.25rem 0\.1rem;\s*font-size: 0\.9rem;/);
   assert.match(css, /@container \(max-width: 22rem\)\s*\{\s*\.hp-operation-grid\s*\{\s*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
   assert.match(css, /#hitPointOperationGrid > \.hp-rotor-action\s*\{\s*font-size: clamp\(1rem, 6\.2cqi, 1\.1rem\);/);
   assert.match(hitPointsView, /'adjust-hit-points',\s*amount,[\s\S]*isIncreaseMode \? 'btn-outline-success' : 'btn-outline-danger'/);
+  assert.match(hitPointsView, /createAction\('0', 'set-hit-points-zero',[^,]*,[^,]*, 'btn-danger'\)/);
+  assert.match(hitPointsView, /'clear-hit-point-modifiers',[\s\S]*'btn-warning'/);
+  assert.match(hitPointsView, /type === 'all'[\s\S]*'hpClearModifiersConfirm'[\s\S]*pending\.type === 'all'[\s\S]*hitPoints\.clearModifiers\(hitPointState\)/);
+  assert.match(hitPointsView, /action === 'clear-hit-point-modifiers'\)\s*\{\s*requestModifierRemoval\('all', null\);\s*return;/);
   assert.match(hitPointsView, /function renderQuickActions\([\s\S]*'toggle-hit-point-adjustment-sign'[\s\S]*isIncreaseMode \? 'btn-success' : 'btn-danger'[\s\S]*signToggle\.setAttribute\('aria-pressed', String\(isIncreaseMode\)\)[\s\S]*container\.append\(zero, maximumButton, clearModifiersButton, signToggle\)/);
   assert.match(css, /\.hp-operation-grid \.hp-rotor-action:hover:not\(:disabled\),\s*\.hp-quick-actions \.hp-rotor-action:hover:not\(:disabled\)\s*\{\s*transform: none;/);
   assert.match(hitPointsView, /if \(actionElement\.dataset\.action === 'toggle-hit-point-adjustment-sign'\)\s*\{\s*isIncreaseMode = !isIncreaseMode;\s*render\(\);/);
@@ -319,7 +329,6 @@ test('narrow character-sheet controls retain hit-die sizing and wrap the HP roto
   assert.doesNotMatch(css, /\.hp-maximum-group\s*\{[^}]*padding-inline:/);
   assert.match(css, /\.hp-current-group\s*\{[^}]*justify-content: flex-start;/);
   assert.match(css, /\.hp-maximum-group\s*\{[^}]*justify-content: flex-end;/);
-  assert.match(css, /\.hp-maximum-tags \.hp-modifier-tag\s*\{[^}]*font-size: 0\.68em;/);
   assert.match(css, /\.hp-modifier-tag\s*\{[^}]*padding: 0\.08em 0\.3em;[^}]*border-radius: 0\.35rem;/);
   assert.match(css, /\.hp-card\.is-collapsed \.hp-card-body > :not\(\.hp-input-group\)\s*\{\s*display: none;/);
   assert.match(css, /\.hp-card\.is-collapsed \.hp-current-group \.hp-tags\s*\{\s*visibility: hidden;/);

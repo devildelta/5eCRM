@@ -306,6 +306,7 @@
   "hpSetMaximum": "最大",
   "hpClearModifiers": "清除標籤",
   "hpClearModifiersAria": "清除所有臨時生命值及最大生命值修正標籤",
+  "hpClearModifiersConfirm": "確定清除所有臨時 HP 及最大 HP 修正標籤？",
   "hpClearModifiersError": "無法清除生命值標籤，請檢查角色生命值狀態。",
   "tabCharacterConfig": "角色設定",
   "hpConfigurationHeading": "生命值設定",
